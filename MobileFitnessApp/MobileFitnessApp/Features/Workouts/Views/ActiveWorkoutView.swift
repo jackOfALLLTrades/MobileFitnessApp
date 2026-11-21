@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct ActiveWorkoutView: View {
     @Environment(\.modelContext) private var modelContext
@@ -23,6 +24,7 @@ private struct ActiveWorkoutContent: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var workoutSessionManager: WorkoutSessionManager
 
     @Query(sort: \WorkoutSession.startDate, order: .reverse)
@@ -41,6 +43,11 @@ private struct ActiveWorkoutContent: View {
 
     // MARK: - Presentation State
 
+    @State private var quickReorder = WorkoutQuickReorderState()
+    @State private var restoreExerciseID: PersistentIdentifier?
+    @State private var restoreExerciseAnchor: UnitPoint = .top
+    @State private var workoutViewport: CGRect = .zero
+    @State private var exerciseHeaderFrames: [PersistentIdentifier: CGRect] = [:]
     @State private var showsCompactTimer = false
     @State private var showingFinishConfirmation = false
     @State private var showingFinishError = false
@@ -79,129 +86,7 @@ private struct ActiveWorkoutContent: View {
     // MARK: - Content
 
     var body: some View {
-        List {
-            Section {
-                WorkoutHeaderView(
-                    startDate: session.startDate,
-                    exerciseCount: orderedExercises.count
-                )
-                .listRowSeparator(.hidden)
-                .themeListRow()
-            }
-
-            // MARK: - Exercises
-
-            ForEach(orderedExercises) { exercise in
-                WorkoutExerciseSection(
-                    exercise: exercise,
-                    previousNote: exercise.visibleNotes.first?.text.isEmpty == true
-                        ? previousNotes(for: exercise) : nil,
-                    noteBinding: { workoutEditor.noteBinding(for: $0, in: exercise) },
-                    onAddNote: { workoutEditor.addNote(to: exercise) },
-                    onRemoveNote: { workoutEditor.removeNote($0, from: exercise) },
-                    previousPerformance: { setOrder in
-                        PreviousPerformanceLookup().previousPerformance(
-                            for: exercise,
-                            setOrder: setOrder,
-                            before: session,
-                            in: workoutSessions,
-                            weightUnit: weightUnit
-                        )
-                    },
-                    weightBinding: { workoutSet in
-                        workoutEditor.weightBinding(for: workoutSet, unit: weightUnit)
-                    },
-                    repsBinding: { workoutSet in
-                        workoutEditor.repsBinding(for: workoutSet)
-                    },
-                    onToggleCompleted: { workoutSet in
-                        workoutEditor.toggleCompleted(workoutSet)
-                    },
-                    onRemoveSet: { workoutSet in
-                        workoutEditor.removeSet(workoutSet, from: exercise)
-                    },
-                    onAddSet: {
-                        workoutEditor.addSet(to: exercise)
-                    },
-                    onReorderExercises: {
-                        prepareExerciseReordering()
-                    },
-                    onReplaceExercise: {
-                        prepareExerciseReplacement(for: exercise)
-                    },
-                    onDeleteExercise: {
-                        exerciseBeingDeleted = exercise
-                        showingDeleteExerciseConfirmation = true
-                    }
-                )
-            }
-            Section {
-                Text("Sets can be removed by swiping left.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .themeListRow()
-            }
-
-            // MARK: - Workout Actions
-
-            WorkoutActionsView(
-                onAddExercise: {
-                    prepareExerciseSelection()
-                },
-                onSettings: {
-                    showingSettings = true
-                },
-                onDiscard: {
-                    showingDiscardConfirmation = true
-                }
-            )
-        }
-        .scrollDismissesKeyboard(.interactively)
-        .onScrollGeometryChange(for: Int.self) { geometry in
-            let offset = geometry.contentOffset.y + geometry.contentInsets.top
-            // Separate thresholds prevent flickering near the header boundary.
-            return offset > 140 ? 1 : (offset < 40 ? -1 : 0)
-        } action: { _, region in
-            guard region != 0 else { return }
-            withAnimation(.easeInOut(duration: 0.2)) {
-                showsCompactTimer = region == 1
-            }
-        }
-        .background(WorkoutKeyboardDismissal())
-        .themeBackground()
-        .navigationTitle(showsCompactTimer ? "" : session.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(true)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbar {
-            if !showsCompactTimer {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(action: minimizeWorkout) {
-                        Image(systemName: "chevron.down")
-                            .font(.headline)
-                    }
-                    .accessibilityLabel("Minimize workout")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Finish") { showingFinishConfirmation = true }
-                        .fontWeight(.semibold)
-                }
-            }
-        }
-        .toolbarBackground(showsCompactTimer ? .hidden : .automatic, for: .navigationBar)
-        .overlay(alignment: .top) {
-            ActiveWorkoutNavigationHeader(
-                session: session,
-                onMinimize: minimizeWorkout,
-                onFinish: { showingFinishConfirmation = true }
-            )
-            .padding(.horizontal, 12)
-            .offset(y: -44)
-            .opacity(showsCompactTimer ? 1 : 0)
-            .allowsHitTesting(showsCompactTimer)
-            .accessibilityHidden(!showsCompactTimer)
-        }
-
+        navigationContent
         // MARK: - Exercise Selection
 
         .sheet(
@@ -342,7 +227,207 @@ private struct ActiveWorkoutContent: View {
         }
     }
 
+    // MARK: - Workout List and Scroll State
+
+    private var workoutList: some View {
+        List {
+            Section {
+                WorkoutHeaderView(startDate: session.startDate, exerciseCount: orderedExercises.count)
+                    .listRowSeparator(.hidden)
+                    .themeListRow()
+            }
+            ForEach(orderedExercises) { exercise in
+                exerciseSection(for: exercise)
+            }
+            Section {
+                Text("Sets can be removed by swiping left.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .themeListRow()
+            }
+            WorkoutActionsView(
+                onAddExercise: prepareExerciseSelection,
+                onSettings: { showingSettings = true },
+                onDiscard: { showingDiscardConfirmation = true }
+            )
+        }
+    }
+
+    private func exerciseSection(for exercise: WorkoutExercise) -> WorkoutExerciseSection {
+        WorkoutExerciseSection(
+            exercise: exercise,
+            previousNote: exercise.visibleNotes.first?.text.isEmpty == true
+                ? previousNotes(for: exercise) : nil,
+            noteBinding: { workoutEditor.noteBinding(for: $0, in: exercise) },
+            onAddNote: { workoutEditor.addNote(to: exercise) },
+            onRemoveNote: { workoutEditor.removeNote($0, from: exercise) },
+            previousPerformance: { setOrder in
+                PreviousPerformanceLookup().previousPerformance(
+                    for: exercise,
+                    setOrder: setOrder,
+                    before: session,
+                    in: workoutSessions,
+                    weightUnit: weightUnit
+                )
+            },
+            weightBinding: { workoutSet in
+                workoutEditor.weightBinding(for: workoutSet, unit: weightUnit)
+            },
+            repsBinding: { workoutSet in
+                workoutEditor.repsBinding(for: workoutSet)
+            },
+            onToggleCompleted: { workoutSet in
+                workoutEditor.toggleCompleted(workoutSet)
+            },
+            onRemoveSet: { workoutSet in
+                workoutEditor.removeSet(workoutSet, from: exercise)
+            },
+            onAddSet: {
+                workoutEditor.addSet(to: exercise)
+            },
+            onQuickReorder: { location in
+                updateQuickReorder(exercise, at: location)
+            },
+            onQuickReorderEnd: finishQuickReorder,
+            onHeaderFrameChange: { frame in
+                exerciseHeaderFrames[exercise.persistentModelID] = frame
+            },
+            onReorderExercises: {
+                prepareExerciseReordering()
+            },
+            onReplaceExercise: {
+                prepareExerciseReplacement(for: exercise)
+            },
+            onDeleteExercise: {
+                exerciseBeingDeleted = exercise
+                showingDeleteExerciseConfirmation = true
+            }
+        )
+    }
+
+    private func scrollableContent(using scrollProxy: ScrollViewProxy) -> some View {
+        workoutList
+        .onGeometryChange(for: CGRect.self) { geometry in
+            geometry.frame(in: .global)
+        } action: { frame in
+            workoutViewport = frame
+        }
+        .task(id: restoreExerciseID) {
+            guard let exerciseID = restoreExerciseID else { return }
+            // Commit and restore the underlying list while the opaque overlay still covers it.
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                scrollProxy.scrollTo(exerciseID, anchor: restoreExerciseAnchor)
+            }
+            do { try await Task.sleep(for: .milliseconds(200)) }
+            catch { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.14)) {
+                quickReorder.isDismissing = true
+            } completion: {
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    quickReorder.clear()
+                    restoreExerciseID = nil
+                }
+            }
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: quickReorder.hapticEvent)
+        .scrollDismissesKeyboard(.interactively)
+        .onScrollGeometryChange(for: Int.self) { geometry in
+            let offset = geometry.contentOffset.y + geometry.contentInsets.top
+            // Separate thresholds prevent flickering near the header boundary.
+            return offset > 140 ? 1 : (offset < 40 ? -1 : 0)
+        } action: { _, region in
+            guard region != 0, !quickReorder.isActive else { return }
+            withAnimation(.easeInOut(duration: 0.2)) {
+                showsCompactTimer = region == 1
+            }
+        }
+        .background(WorkoutKeyboardDismissal())
+        .themeBackground()
+    }
+
+    private var navigationContent: some View {
+        ScrollViewReader { scrollProxy in
+            scrollableContent(using: scrollProxy)
+        }
+        .overlay {
+            if quickReorder.isActive {
+                WorkoutQuickReorderOverlay(reorder: quickReorder)
+                    .opacity(quickReorder.isDismissing ? 0 : 1)
+            }
+        }
+        .navigationTitle(showsCompactTimer || quickReorder.isActive ? "" : session.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.visible, for: .navigationBar)
+        .toolbar {
+            if !showsCompactTimer && !quickReorder.isActive {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: minimizeWorkout) {
+                        Image(systemName: "chevron.down")
+                            .font(.headline)
+                    }
+                    .accessibilityLabel("Minimize workout")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Finish") { showingFinishConfirmation = true }
+                        .fontWeight(.semibold)
+                }
+            }
+        }
+        .toolbarBackground(showsCompactTimer || quickReorder.isActive ? .hidden : .automatic, for: .navigationBar)
+        .overlay(alignment: .top) {
+            ActiveWorkoutNavigationHeader(
+                session: session,
+                onMinimize: minimizeWorkout,
+                onFinish: { showingFinishConfirmation = true }
+            )
+            .padding(.horizontal, 12)
+            .offset(y: -44)
+            .opacity(showsCompactTimer && !quickReorder.isActive ? 1 : 0)
+            .allowsHitTesting(showsCompactTimer && !quickReorder.isActive)
+            .accessibilityHidden(!showsCompactTimer || quickReorder.isActive)
+        }
+    }
+
     // MARK: - Exercise Management
+
+    private func updateQuickReorder(_ exercise: WorkoutExercise, at location: CGPoint) {
+        if !quickReorder.isActive {
+            guard let header = exerciseHeaderFrames[exercise.persistentModelID] else { return }
+            let fraction = (header.minY - workoutViewport.minY) / max(1, workoutViewport.height - header.height)
+            restoreExerciseAnchor = UnitPoint(x: 0.5, y: min(1, max(0, fraction)))
+            UIApplication.shared.sendAction(
+                #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil
+            )
+            quickReorder.begin(exercise, exercises: orderedExercises, header: header, at: location)
+        } else {
+            quickReorder.move(to: location)
+        }
+    }
+
+    private func finishQuickReorder() {
+        guard let exerciseID = quickReorder.draggedID, !quickReorder.isSettling else { return }
+        let headerY = quickReorder.floatingCenterY - 22
+        restoreExerciseAnchor = UnitPoint(
+            x: 0.5,
+            y: min(1, max(0, (headerY - workoutViewport.minY) / max(1, workoutViewport.height - 44)))
+        )
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) {
+            quickReorder.settle()
+        }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            workoutEditor.saveExerciseOrder(quickReorder.exercises)
+            restoreExerciseID = exerciseID
+        }
+    }
 
     private func prepareExerciseSelection() {
         selectedExercises = workoutEditor.selectedExercises(

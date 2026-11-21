@@ -18,6 +18,7 @@ struct WorkoutExerciseSection: View {
     let onRemoveNote: (UUID) -> Void
 
     @FocusState private var focusedNote: UUID?
+    @GestureState private var quickReorderGestureActive = false
 
     let previousPerformance: (Int) -> String
 
@@ -27,6 +28,10 @@ struct WorkoutExerciseSection: View {
     let onToggleCompleted: (WorkoutSet) -> Void
     let onRemoveSet: (WorkoutSet) -> Void
     let onAddSet: () -> Void
+
+    var onQuickReorder: (CGPoint) -> Void = { _ in }
+    var onQuickReorderEnd: () -> Void = {}
+    var onHeaderFrameChange: (CGRect) -> Void = { _ in }
 
     let onReorderExercises: () -> Void
     let onReplaceExercise: () -> Void
@@ -38,8 +43,26 @@ struct WorkoutExerciseSection: View {
             HStack {
                 Text(exercise.exerciseName)
                     .font(.headline)
-
-                Spacer()
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onGeometryChange(for: CGRect.self) { proxy in
+                        proxy.frame(in: .global)
+                    } action: { frame in
+                        onHeaderFrameChange(frame)
+                    }
+                    .gesture(
+                        LongPressGesture(minimumDuration: 0.35)
+                            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
+                            .updating($quickReorderGestureActive) { value, active, _ in
+                                if case .second(true, _) = value { active = true }
+                            }
+                            .onChanged { value in
+                                if case .second(true, let drag) = value, let drag {
+                                    onQuickReorder(drag.location)
+                                }
+                            }
+                            .onEnded { _ in onQuickReorderEnd() }
+                    )
 
                 Button(action: onAddNote) {
                     Image(systemName: "note.text.badge.plus")
@@ -84,6 +107,10 @@ struct WorkoutExerciseSection: View {
             }
             .listRowSeparator(.hidden)
             .themeListRow()
+            .id(exercise.persistentModelID)
+            .onChange(of: quickReorderGestureActive) { wasActive, active in
+                if wasActive && !active { onQuickReorderEnd() }
+            }
 
             ForEach(exercise.visibleNotes) { note in
                 let showHint = note.id == exercise.visibleNotes.first?.id && focusedNote != note.id
