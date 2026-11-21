@@ -31,6 +31,9 @@ private struct ActiveWorkoutContent: View {
     @AppStorage(AppPreferences.weightUnitKey)
     private var weightUnit: WorkoutWeightUnit = .pounds
 
+    @AppStorage(AppPreferences.autoSaveRoutineSetsKey)
+    private var autoSaveRoutineSets = true
+
     @Query(sort: \Exercise.name)
     private var availableExercises: [Exercise]
 
@@ -408,7 +411,12 @@ private struct ActiveWorkoutContent: View {
 
     private func finishWorkout(updateRoutine: Bool = false) {
         do {
-            try workoutSessionManager.finishWorkout(session, in: modelContext, updateRoutine: updateRoutine)
+            try workoutSessionManager.finishWorkout(
+                session,
+                in: modelContext,
+                updateRoutine: updateRoutine,
+                autoSaveRoutineSets: autoSaveRoutineSets
+            )
             dismiss()
         } catch {
             showingFinishError = true

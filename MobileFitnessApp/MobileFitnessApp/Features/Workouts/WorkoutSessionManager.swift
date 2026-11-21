@@ -28,9 +28,14 @@ final class WorkoutSessionManager: ObservableObject {
     func finishWorkout(
         _ session: WorkoutSession,
         in modelContext: ModelContext,
-        updateRoutine: Bool = false
+        updateRoutine: Bool = false,
+        autoSaveRoutineSets: Bool = true
     ) throws {
-        try WorkoutSessionService(modelContext: modelContext).finishSession(session, updateRoutine: updateRoutine)
+        try WorkoutSessionService(modelContext: modelContext).finishSession(
+                session,
+                updateRoutine: updateRoutine,
+                autoSaveRoutineSets: autoSaveRoutineSets
+            )
         clearSession()
     }
 

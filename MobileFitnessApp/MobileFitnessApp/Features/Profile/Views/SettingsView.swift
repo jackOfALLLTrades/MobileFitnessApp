@@ -12,6 +12,7 @@ enum AppPreferences {
     static let historyPreviewCounts = 3...5
     static let defaultHistoryPreviewCount = 5
     static let themeKey = "bodiesTheme"
+    static let autoSaveRoutineSetsKey = "autoSaveRoutineSets"
     static let weightUnitKey = "workoutWeightUnit"
 }
 
@@ -23,6 +24,9 @@ struct SettingsView: View {
     private var weightUnit: WorkoutWeightUnit = .pounds
 
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
+    @AppStorage(AppPreferences.autoSaveRoutineSetsKey)
+    private var autoSaveRoutineSets = true
+
     @State private var showingThemePicker = false
 
     var body: some View {
@@ -46,6 +50,16 @@ struct SettingsView: View {
                 }
                 .tint(theme.accent)
                 .id(theme)
+            }
+            .themeListRow()
+
+            Section {
+                Toggle("Save Routine Set Counts", isOn: $autoSaveRoutineSets)
+                    .tint(theme.accent)
+            } header: {
+                Text("Routines")
+            } footer: {
+                Text("When finishing a workout with the same exercises, automatically save its number of sets to the routine. Exercise changes still ask for confirmation.")
             }
             .themeListRow()
 
