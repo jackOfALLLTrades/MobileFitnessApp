@@ -7,15 +7,6 @@
 
 import SwiftUI
 
-enum AppPreferences {
-    static let historyPreviewCountKey = "historyPreviewCount"
-    static let historyPreviewCounts = 3...5
-    static let defaultHistoryPreviewCount = 5
-    static let themeKey = "bodiesTheme"
-    static let autoSaveRoutineSetsKey = "autoSaveRoutineSets"
-    static let weightUnitKey = "workoutWeightUnit"
-}
-
 struct SettingsView: View {
     @AppStorage(AppPreferences.historyPreviewCountKey)
     private var historyPreviewCount = AppPreferences.defaultHistoryPreviewCount

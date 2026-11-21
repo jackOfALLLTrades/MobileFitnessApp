@@ -30,9 +30,6 @@ private struct ActiveWorkoutContent: View {
     @Query(sort: \WorkoutSession.startDate, order: .reverse)
     private var workoutSessions: [WorkoutSession]
 
-    @AppStorage(AppPreferences.weightUnitKey)
-    private var weightUnit: WorkoutWeightUnit = .pounds
-
     @AppStorage(AppPreferences.autoSaveRoutineSetsKey)
     private var autoSaveRoutineSets = true
 
@@ -43,12 +40,12 @@ private struct ActiveWorkoutContent: View {
 
     // MARK: - Presentation State
 
-    @State private var quickReorder = WorkoutQuickReorderState()
-    @State private var restoreExerciseID: PersistentIdentifier?
-    @State private var restoreExerciseAnchor: UnitPoint = .top
+    @State private var reorderViewModel = WorkoutReorderViewModel()
+    @State private var pendingScrollExerciseID: PersistentIdentifier?
+    @State private var pendingScrollAnchor: UnitPoint = .top
     @State private var workoutViewport: CGRect = .zero
     @State private var exerciseHeaderFrames: [PersistentIdentifier: CGRect] = [:]
-    @State private var showsCompactTimer = false
+    @State private var showsScrolledBanner = false
     @State private var showingFinishConfirmation = false
     @State private var showingFinishError = false
     @State private var showingDiscardConfirmation = false
@@ -87,268 +84,215 @@ private struct ActiveWorkoutContent: View {
 
     var body: some View {
         navigationContent
-        // MARK: - Exercise Selection
 
-        .sheet(
-            isPresented: $showingExerciseSelection,
-            onDismiss: addSelectedExercises
-        ) {
-            NavigationStack {
-                ExerciseSelectionView(
-                    selectedExercises: $selectedExercises
-                )
-            }
-        }
+            // MARK: - Exercise Selection
 
-        // MARK: - Exercise Reordering
-
-        .sheet(
-            isPresented: $showingReorderExercises,
-            onDismiss: saveExerciseOrder
-        ) {
-            NavigationStack {
-                ReorderExercisesView(
-                    exercises: $exercisesToReorder,
-                    exerciseName: { $0.exerciseName }
-                )
-            }
-        }
-
-        // MARK: - Exercise Replacement
-
-        .sheet(
-            isPresented: $showingReplacementSelection,
-            onDismiss: {
-                selectedExercises = []
-                exerciseBeingReplaced = nil
-                replacementTargetID = nil
-            }
-        ) {
-            NavigationStack {
-                if let replacementTargetID {
+            .sheet(
+                isPresented: $showingExerciseSelection,
+                onDismiss: addSelectedExercises
+            ) {
+                NavigationStack {
                     ExerciseSelectionView(
-                        selectedExercises: $selectedExercises,
-                        replacementTargetID: replacementTargetID,
-                        onReplace: { replacement in
-                            if let exerciseBeingReplaced {
-                                workoutEditor.replaceExercise(
-                                    exerciseBeingReplaced,
-                                    with: replacement
-                                )
-                            }
-                        }
+                        selectedExercises: $selectedExercises
                     )
                 }
             }
-        }
 
-        .navigationDestination(isPresented: $showingSettings) {
-            SettingsView()
-        }
+            // MARK: - Exercise Reordering
 
-        // MARK: - Confirmation Dialogs
-
-        .confirmationDialog(
-            "Finish Workout?",
-            isPresented: $showingFinishConfirmation,
-            titleVisibility: .visible
-        ) {
-            if routineToUpdate != nil {
-                Button("Update Routine") {
-                    finishWorkout(updateRoutine: true)
-                }
-                Button("Finish Without Updating") {
-                    finishWorkout()
-                }
-            } else {
-                Button("Finish Workout") {
-                    finishWorkout()
+            .sheet(
+                isPresented: $showingReorderExercises,
+                onDismiss: saveExerciseOrder
+            ) {
+                NavigationStack {
+                    ReorderExercisesView(
+                        exercises: $exercisesToReorder,
+                        exerciseName: { $0.exerciseName }
+                    )
                 }
             }
 
-            Button("Keep Working", role: .cancel) {}
-        } message: {
-            if let routine = routineToUpdate {
-                Text("Save this workout to history and update the exercise lineup in \(routine.name)?")
-            } else {
-                Text("Your workout will be saved to your history.")
+            // MARK: - Exercise Replacement
+
+            .sheet(
+                isPresented: $showingReplacementSelection,
+                onDismiss: {
+                    selectedExercises = []
+                    exerciseBeingReplaced = nil
+                    replacementTargetID = nil
+                }
+            ) {
+                NavigationStack {
+                    if let replacementTargetID {
+                        ExerciseSelectionView(
+                            selectedExercises: $selectedExercises,
+                            replacementTargetID: replacementTargetID,
+                            onReplace: { replacement in
+                                if let exerciseBeingReplaced {
+                                    workoutEditor.replaceExercise(
+                                        exerciseBeingReplaced,
+                                        with: replacement
+                                    )
+                                }
+                            }
+                        )
+                    }
+                }
             }
-        }
 
-        .confirmationDialog(
-            "Discard Workout?",
-            isPresented: $showingDiscardConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Discard Workout", role: .destructive) {
-                discardWorkout()
+            .navigationDestination(isPresented: $showingSettings) {
+                SettingsView()
             }
 
-            Button("Keep Working", role: .cancel) {}
-        } message: {
-            Text("This will permanently delete your current workout and all its logged sets.")
-        }
+            // MARK: - Confirmation Dialogs
 
-        .confirmationDialog(
-            "Delete Exercise?",
-            isPresented: $showingDeleteExerciseConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Delete Exercise", role: .destructive) {
-                if let exercise = exerciseBeingDeleted {
-                    workoutEditor.deleteExercise(exercise, from: session)
+            .confirmationDialog(
+                "Finish Workout?",
+                isPresented: $showingFinishConfirmation,
+                titleVisibility: .visible
+            ) {
+                if routineToUpdate != nil {
+                    Button("Update Routine") {
+                        finishWorkout(updateRoutine: true)
+                    }
+                    Button("Finish Without Updating") {
+                        finishWorkout()
+                    }
+                } else {
+                    Button("Finish Workout") {
+                        finishWorkout()
+                    }
                 }
 
-                exerciseBeingDeleted = nil
+                Button("Keep Working", role: .cancel) {}
+            } message: {
+                if let routine = routineToUpdate {
+                    Text("Save this workout to history and update the exercise lineup in \(routine.name)?")
+                } else {
+                    Text("Your workout will be saved to your history.")
+                }
             }
 
-            Button("Cancel", role: .cancel) {
-                exerciseBeingDeleted = nil
+            .confirmationDialog(
+                "Discard Workout?",
+                isPresented: $showingDiscardConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Discard Workout", role: .destructive) {
+                    discardWorkout()
+                }
+
+                Button("Keep Working", role: .cancel) {}
+            } message: {
+                Text("This will permanently delete your current workout and all its logged sets.")
             }
-        } message: {
-            Text("This will remove the exercise and all of its sets from this workout.")
-        }
 
-        // MARK: - Alerts
+            .confirmationDialog(
+                "Delete Exercise?",
+                isPresented: $showingDeleteExerciseConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Delete Exercise", role: .destructive) {
+                    if let exercise = exerciseBeingDeleted {
+                        workoutEditor.deleteExercise(exercise, from: session)
+                    }
 
-        .alert("Couldn’t Finish Workout", isPresented: $showingFinishError) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Please try again.")
-        }
+                    exerciseBeingDeleted = nil
+                }
 
-        .alert(
-            "Exercise Unavailable",
-            isPresented: $showingReplacementUnavailable
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("This exercise could not be found in your exercise library, so it cannot be replaced.")
-        }
+                Button("Cancel", role: .cancel) {
+                    exerciseBeingDeleted = nil
+                }
+            } message: {
+                Text("This will remove the exercise and all of its sets from this workout.")
+            }
+
+            // MARK: - Alerts
+
+            .alert("Couldn’t Finish Workout", isPresented: $showingFinishError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Please try again.")
+            }
+
+            .alert(
+                "Exercise Unavailable",
+                isPresented: $showingReplacementUnavailable
+            ) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("This exercise could not be found in your exercise library, so it cannot be replaced.")
+            }
     }
 
-    // MARK: - Workout List and Scroll State
+    // MARK: - Workout Content and Scroll Restoration
 
     private var workoutList: some View {
-        List {
-            Section {
-                WorkoutHeaderView(startDate: session.startDate, exerciseCount: orderedExercises.count)
-                    .listRowSeparator(.hidden)
-                    .themeListRow()
-            }
-            ForEach(orderedExercises) { exercise in
-                exerciseSection(for: exercise)
-            }
-            Section {
-                Text("Sets can be removed by swiping left.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .themeListRow()
-            }
-            WorkoutActionsView(
-                onAddExercise: prepareExerciseSelection,
-                onSettings: { showingSettings = true },
-                onDiscard: { showingDiscardConfirmation = true }
-            )
-        }
-    }
-
-    private func exerciseSection(for exercise: WorkoutExercise) -> WorkoutExerciseSection {
-        WorkoutExerciseSection(
-            exercise: exercise,
-            previousNote: exercise.visibleNotes.first?.text.isEmpty == true
-                ? previousNotes(for: exercise) : nil,
-            noteBinding: { workoutEditor.noteBinding(for: $0, in: exercise) },
-            onAddNote: { workoutEditor.addNote(to: exercise) },
-            onRemoveNote: { workoutEditor.removeNote($0, from: exercise) },
-            previousPerformance: { setOrder in
-                PreviousPerformanceLookup().previousPerformance(
-                    for: exercise,
-                    setOrder: setOrder,
-                    before: session,
-                    in: workoutSessions,
-                    weightUnit: weightUnit
-                )
+        ActiveWorkoutList(
+            session: session,
+            editor: workoutEditor,
+            workoutSessions: workoutSessions,
+            onAddExercise: prepareExerciseSelection,
+            onSettings: { showingSettings = true },
+            onDiscard: { showingDiscardConfirmation = true },
+            onReorderExercises: prepareExerciseReordering,
+            onReplaceExercise: prepareExerciseReplacement,
+            onDeleteExercise: { exercise in
+                exerciseBeingDeleted = exercise
+                showingDeleteExerciseConfirmation = true
             },
-            weightBinding: { workoutSet in
-                workoutEditor.weightBinding(for: workoutSet, unit: weightUnit)
-            },
-            repsBinding: { workoutSet in
-                workoutEditor.repsBinding(for: workoutSet)
-            },
-            onToggleCompleted: { workoutSet in
-                workoutEditor.toggleCompleted(workoutSet)
-            },
-            onRemoveSet: { workoutSet in
-                workoutEditor.removeSet(workoutSet, from: exercise)
-            },
-            onAddSet: {
-                workoutEditor.addSet(to: exercise)
-            },
-            onQuickReorder: { location in
+            onQuickReorder: { exercise, location in
                 updateQuickReorder(exercise, at: location)
             },
             onQuickReorderEnd: finishQuickReorder,
-            onHeaderFrameChange: { frame in
-                exerciseHeaderFrames[exercise.persistentModelID] = frame
-            },
-            onReorderExercises: {
-                prepareExerciseReordering()
-            },
-            onReplaceExercise: {
-                prepareExerciseReplacement(for: exercise)
-            },
-            onDeleteExercise: {
-                exerciseBeingDeleted = exercise
-                showingDeleteExerciseConfirmation = true
-            }
+            onHeaderFrameChange: { id, frame in exerciseHeaderFrames[id] = frame }
         )
     }
 
     private func scrollableContent(using scrollProxy: ScrollViewProxy) -> some View {
         workoutList
-        .onGeometryChange(for: CGRect.self) { geometry in
-            geometry.frame(in: .global)
-        } action: { frame in
-            workoutViewport = frame
-        }
-        .task(id: restoreExerciseID) {
-            guard let exerciseID = restoreExerciseID else { return }
-            // Commit and restore the underlying list while the opaque overlay still covers it.
-            await Task.yield()
-            guard !Task.isCancelled else { return }
-            var transaction = Transaction()
-            transaction.disablesAnimations = true
-            withTransaction(transaction) {
-                scrollProxy.scrollTo(exerciseID, anchor: restoreExerciseAnchor)
+            .onGeometryChange(for: CGRect.self) { geometry in
+                geometry.frame(in: .global)
+            } action: { frame in
+                workoutViewport = frame
             }
-            do { try await Task.sleep(for: .milliseconds(200)) }
-            catch { return }
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.14)) {
-                quickReorder.isDismissing = true
-            } completion: {
+            .task(id: pendingScrollExerciseID) {
+                guard let exerciseID = pendingScrollExerciseID else { return }
+                // Commit and restore the underlying list while the opaque overlay still covers it.
+                await Task.yield()
+                guard !Task.isCancelled else { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
-                    quickReorder.clear()
-                    restoreExerciseID = nil
+                    scrollProxy.scrollTo(exerciseID, anchor: pendingScrollAnchor)
+                }
+                do { try await Task.sleep(for: .milliseconds(200)) }
+                catch { return }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.14)) {
+                    reorderViewModel.isDismissing = true
+                } completion: {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        reorderViewModel.clear()
+                        pendingScrollExerciseID = nil
+                    }
                 }
             }
-        }
-        .sensoryFeedback(.impact(weight: .light), trigger: quickReorder.hapticEvent)
-        .scrollDismissesKeyboard(.interactively)
-        .onScrollGeometryChange(for: Int.self) { geometry in
-            let offset = geometry.contentOffset.y + geometry.contentInsets.top
-            // Separate thresholds prevent flickering near the header boundary.
-            return offset > 140 ? 1 : (offset < 40 ? -1 : 0)
-        } action: { _, region in
-            guard region != 0, !quickReorder.isActive else { return }
-            withAnimation(.easeInOut(duration: 0.2)) {
-                showsCompactTimer = region == 1
+            .sensoryFeedback(.impact(weight: .light), trigger: reorderViewModel.hapticEvent)
+            .scrollDismissesKeyboard(.interactively)
+            .onScrollGeometryChange(for: Int.self) { geometry in
+                let offset = geometry.contentOffset.y + geometry.contentInsets.top
+                // Separate thresholds prevent flickering near the header boundary.
+                return offset > 140 ? 1 : (offset < 40 ? -1 : 0)
+            } action: { _, region in
+                guard region != 0, !reorderViewModel.isActive else { return }
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    showsScrolledBanner = region == 1
+                }
             }
-        }
-        .background(WorkoutKeyboardDismissal())
-        .themeBackground()
+            .background(WorkoutKeyboardDismissal())
+            .themeBackground()
     }
 
     private var navigationContent: some View {
@@ -356,76 +300,51 @@ private struct ActiveWorkoutContent: View {
             scrollableContent(using: scrollProxy)
         }
         .overlay {
-            if quickReorder.isActive {
-                WorkoutQuickReorderOverlay(reorder: quickReorder)
-                    .opacity(quickReorder.isDismissing ? 0 : 1)
+            if reorderViewModel.isActive {
+                WorkoutReorderOverlay(reorder: reorderViewModel)
+                    .opacity(reorderViewModel.isDismissing ? 0 : 1)
             }
         }
-        .navigationTitle(showsCompactTimer || quickReorder.isActive ? "" : session.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(true)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbar {
-            if !showsCompactTimer && !quickReorder.isActive {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(action: minimizeWorkout) {
-                        Image(systemName: "chevron.down")
-                            .font(.headline)
-                    }
-                    .accessibilityLabel("Minimize workout")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Finish") { showingFinishConfirmation = true }
-                        .fontWeight(.semibold)
-                }
-            }
-        }
-        .toolbarBackground(showsCompactTimer || quickReorder.isActive ? .hidden : .automatic, for: .navigationBar)
-        .overlay(alignment: .top) {
-            ActiveWorkoutNavigationHeader(
-                session: session,
-                onMinimize: minimizeWorkout,
-                onFinish: { showingFinishConfirmation = true }
-            )
-            .padding(.horizontal, 12)
-            .offset(y: -44)
-            .opacity(showsCompactTimer && !quickReorder.isActive ? 1 : 0)
-            .allowsHitTesting(showsCompactTimer && !quickReorder.isActive)
-            .accessibilityHidden(!showsCompactTimer || quickReorder.isActive)
-        }
+        .modifier(ActiveWorkoutNavigation(
+            session: session,
+            showsScrolledBanner: showsScrolledBanner,
+            isReordering: reorderViewModel.isActive,
+            onMinimize: minimizeWorkout,
+            onFinish: { showingFinishConfirmation = true }
+        ))
     }
 
     // MARK: - Exercise Management
 
     private func updateQuickReorder(_ exercise: WorkoutExercise, at location: CGPoint) {
-        if !quickReorder.isActive {
+        if !reorderViewModel.isActive {
             guard let header = exerciseHeaderFrames[exercise.persistentModelID] else { return }
             let fraction = (header.minY - workoutViewport.minY) / max(1, workoutViewport.height - header.height)
-            restoreExerciseAnchor = UnitPoint(x: 0.5, y: min(1, max(0, fraction)))
+            pendingScrollAnchor = UnitPoint(x: 0.5, y: min(1, max(0, fraction)))
             UIApplication.shared.sendAction(
                 #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil
             )
-            quickReorder.begin(exercise, exercises: orderedExercises, header: header, at: location)
+            reorderViewModel.begin(exercise, exercises: orderedExercises, header: header, at: location)
         } else {
-            quickReorder.move(to: location)
+            reorderViewModel.move(to: location)
         }
     }
 
     private func finishQuickReorder() {
-        guard let exerciseID = quickReorder.draggedID, !quickReorder.isSettling else { return }
-        let headerY = quickReorder.floatingCenterY - 22
-        restoreExerciseAnchor = UnitPoint(
+        guard let exerciseID = reorderViewModel.draggedID, !reorderViewModel.isSettling else { return }
+        let headerY = reorderViewModel.floatingCenterY - 22
+        pendingScrollAnchor = UnitPoint(
             x: 0.5,
             y: min(1, max(0, (headerY - workoutViewport.minY) / max(1, workoutViewport.height - 44)))
         )
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) {
-            quickReorder.settle()
+            reorderViewModel.settle()
         }
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
-            workoutEditor.saveExerciseOrder(quickReorder.exercises)
-            restoreExerciseID = exerciseID
+            workoutEditor.saveExerciseOrder(reorderViewModel.exercises)
+            pendingScrollExerciseID = exerciseID
         }
     }
 
@@ -479,14 +398,6 @@ private struct ActiveWorkoutContent: View {
     private func minimizeWorkout() {
         workoutSessionManager.minimizeSession()
         dismiss()
-    }
-
-    private func previousNotes(for exercise: WorkoutExercise) -> String? {
-        PreviousPerformanceLookup().previousNotes(
-            for: exercise,
-            before: session,
-            in: workoutSessions
-        )
     }
 
     private var routineToUpdate: Routine? {

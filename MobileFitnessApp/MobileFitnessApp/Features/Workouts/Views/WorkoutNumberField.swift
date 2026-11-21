@@ -8,8 +8,32 @@
 import SwiftUI
 import UIKit
 
+struct WorkoutNumberField: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Binding var text: String
+    let keyboard: UIKeyboardType
+
+    @ViewBuilder
+    var body: some View {
+        let field = SystemWorkoutNumberField(text: $text, keyboard: keyboard)
+            .frame(minHeight: 32)
+
+        if colorScheme == .dark {
+            field
+                .textFieldStyle(.plain)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 6)
+                .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
+        } else {
+            field
+                .padding(.horizontal, 6)
+                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 6))
+        }
+    }
+}
+
 /// Uses the system numeric keyboard while supporting replacement entry and dismissal.
-struct WorkoutNumberField: UIViewRepresentable {
+private struct SystemWorkoutNumberField: UIViewRepresentable {
     @Binding var text: String
     let keyboard: UIKeyboardType
 

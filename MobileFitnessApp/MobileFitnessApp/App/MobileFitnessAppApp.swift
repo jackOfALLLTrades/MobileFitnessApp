@@ -5,7 +5,6 @@
 //  Created by Kaden Brooks on 10/22/26.
 //
 
-
 import SwiftUI
 import SwiftData
 
@@ -22,7 +21,7 @@ struct MobileFitnessAppApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
-                HomeView()
+                AppRootView()
                     .environmentObject(workoutSessionManager)
 
                 if showSplash {

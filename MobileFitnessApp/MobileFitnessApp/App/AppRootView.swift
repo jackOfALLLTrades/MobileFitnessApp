@@ -1,5 +1,5 @@
 //
-//  HomeView.swift
+//  AppRootView.swift
 //  MobileFitnessApp
 //
 //  Created by Kaden Brooks on 10/22/26.
@@ -8,11 +8,7 @@
 import SwiftUI
 import SwiftData
 
-extension EnvironmentValues {
-    @Entry var tabBottomScrollMargin: CGFloat = 0
-}
-
-struct HomeView: View {
+struct AppRootView: View {
 
     // MARK: - Dependencies
 
@@ -43,7 +39,7 @@ struct HomeView: View {
                 }
                 .tag(1)
 
-            withWorkoutBanner(WorkoutHistoryView(display: .profile))
+            withWorkoutBanner(ProfileView())
                 .tabItem {
                     Label("Profile", systemImage: "person")
                 }
@@ -149,13 +145,14 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView()
+    AppRootView()
         .environmentObject(WorkoutSessionManager())
         .modelContainer(for: [
             Exercise.self,
             Routine.self,
             RoutineExercise.self,
             WorkoutSession.self,
+            WorkoutExercise.self,
             WorkoutSet.self
         ])
 }

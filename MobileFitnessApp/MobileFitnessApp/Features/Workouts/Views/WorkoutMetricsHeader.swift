@@ -1,5 +1,5 @@
 //
-//  WorkoutHeaderView.swift
+//  WorkoutMetricsHeader.swift
 //  MobileFitnessApp
 //
 //  Created by Brooks Coleman on 11/5/26.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct WorkoutHeaderView: View {
+struct WorkoutMetricsHeader: View {
 
     let startDate: Date
     let exerciseCount: Int
@@ -42,6 +42,5 @@ struct WorkoutHeaderView: View {
             }
         }
         .padding(.vertical, 4)
-
     }
 }

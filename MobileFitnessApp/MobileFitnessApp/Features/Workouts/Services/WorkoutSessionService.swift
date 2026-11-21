@@ -162,7 +162,7 @@ struct WorkoutSessionService {
         }
     }
 
-    func discardSession(_ session: WorkoutSession) throws {
+    func deleteSession(_ session: WorkoutSession) throws {
         modelContext.delete(session)
         try modelContext.save()
     }

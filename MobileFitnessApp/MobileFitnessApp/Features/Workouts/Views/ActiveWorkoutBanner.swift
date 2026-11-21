@@ -1,5 +1,5 @@
 //
-//  ActiveWorkoutNavigationHeader.swift
+//  ActiveWorkoutBanner.swift
 //  MobileFitnessApp
 //
 //  Created by Brooks Coleman on 11/21/26.
@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// Keeps workout controls outside the list with a banner treatment after scrolling.
-struct ActiveWorkoutNavigationHeader: View {
+struct ActiveWorkoutBanner: View {
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
     let session: WorkoutSession
     let onMinimize: () -> Void

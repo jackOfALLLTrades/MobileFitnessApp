@@ -40,7 +40,7 @@ final class WorkoutSessionManager: ObservableObject {
     }
 
     func discardWorkout(_ session: WorkoutSession, in modelContext: ModelContext) throws {
-        try WorkoutSessionService(modelContext: modelContext).discardSession(session)
+        try WorkoutSessionService(modelContext: modelContext).deleteSession(session)
         clearSession()
     }
 

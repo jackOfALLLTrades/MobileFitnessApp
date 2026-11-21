@@ -20,6 +20,8 @@ Newest planned work appears first. Completed items below preserve the earlier ba
 - [x] **Review structure and duplication before implementation.** Review recent teammate changes, the disabled Calendar tab and its duplicate implementation, shared set/input components, and ownership of view, view-model, and service logic.
 - [x] **Fix duplicate catalog entries and remove the unused Calendar screen.** Keep one definition per exercise with the correct logging mode, repair previously seeded duplicates while preserving routine links, and retain the styled Home calendar.
 
+- [x] **Clarify code organization before PR detection.** Separate Profile from full history, give shared preferences/theming and reorder state dedicated homes, extract active workout list/navigation responsibilities, and update architecture documentation. Full Xcode regression verification remains required.
+
 ## Earlier backlog
 
 - [x] **Restore the Profile tab label and keep workout history.** In `HomeView`, replace the stacked History and Profile tab modifiers with one Profile tab. Keep the existing history and workout detail screens accessible there.

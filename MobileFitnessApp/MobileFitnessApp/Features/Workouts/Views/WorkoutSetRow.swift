@@ -9,7 +9,6 @@ import SwiftUI
 import UIKit
 
 struct WorkoutSetRow: View {
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var completionPulse = false
 
@@ -36,9 +35,9 @@ struct WorkoutSetRow: View {
                 .minimumScaleFactor(0.75)
         } weight: {
 
-            setInput($weightText, keyboard: .decimalPad)
+            WorkoutNumberField(text: $weightText, keyboard: .decimalPad)
         } reps: {
-            setInput($repsText, keyboard: .numberPad)
+            WorkoutNumberField(text: $repsText, keyboard: .numberPad)
         } completion: {
             Button {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
@@ -76,21 +75,4 @@ struct WorkoutSetRow: View {
         .sensoryFeedback(.impact(weight: .light), trigger: workoutSet.isCompleted)
     }
 
-    @ViewBuilder
-    private func setInput(_ text: Binding<String>, keyboard: UIKeyboardType) -> some View {
-        let field = WorkoutNumberField(text: text, keyboard: keyboard)
-            .frame(minHeight: 32)
-
-        if colorScheme == .dark {
-            field
-                .textFieldStyle(.plain)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 6)
-                .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
-        } else {
-            field
-                .padding(.horizontal, 6)
-                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 6))
-        }
-    }
 }
