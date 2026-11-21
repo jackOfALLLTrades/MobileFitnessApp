@@ -13,38 +13,35 @@ struct WorkoutHeaderView: View {
     let exerciseCount: Int
 
     var body: some View {
-        Section {
-            HStack(alignment: .center) {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(
-                            WorkoutDurationFormatter.string(
-                                since: startDate,
-                                now: context.date
-                            )
+        HStack(alignment: .center) {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(
+                        WorkoutDurationFormatter.string(
+                            since: startDate,
+                            now: context.date
                         )
-                        .font(.title2.weight(.semibold).monospacedDigit())
+                    )
+                    .font(.title2.weight(.semibold).monospacedDigit())
 
-                        Text("WORKOUT DURATION")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 3) {
-                    Text("\(exerciseCount)")
-                        .font(.title2.weight(.semibold))
-
-                    Text("EXERCISES")
+                    Text("WORKOUT DURATION")
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(.secondary)
                 }
             }
-            .padding(.vertical, 4)
-            .listRowSeparator(.hidden)
-            .themeListRow()
+
+            Spacer()
+
+            VStack(alignment: .trailing, spacing: 3) {
+                Text("\(exerciseCount)")
+                    .font(.title2.weight(.semibold))
+
+                Text("EXERCISES")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
         }
+        .padding(.vertical, 4)
+
     }
 }

@@ -10,6 +10,8 @@ import UIKit
 
 struct WorkoutSetRow: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var completionPulse = false
 
     let workoutSet: WorkoutSet
     let loggingMode: ExerciseLoggingMode
@@ -38,7 +40,20 @@ struct WorkoutSetRow: View {
         } reps: {
             setInput($repsText, keyboard: .numberPad)
         } completion: {
-            Button(action: onToggleCompleted) {
+            Button {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                let completing = !workoutSet.isCompleted
+                onToggleCompleted()
+                if completing && !reduceMotion {
+                    withAnimation(.easeOut(duration: 0.12)) {
+                        completionPulse = true
+                    } completion: {
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.65)) {
+                            completionPulse = false
+                        }
+                    }
+                }
+            } label: {
                 Image(
                     systemName: workoutSet.isCompleted
                         ? "checkmark.circle.fill"
@@ -57,13 +72,14 @@ struct WorkoutSetRow: View {
             )
         }
         .padding(.vertical, 3)
+        .scaleEffect(completionPulse ? 1.015 : 1)
+        .sensoryFeedback(.impact(weight: .light), trigger: workoutSet.isCompleted)
     }
 
     @ViewBuilder
     private func setInput(_ text: Binding<String>, keyboard: UIKeyboardType) -> some View {
-        let field = TextField("—", text: text)
-            .keyboardType(keyboard)
-            .multilineTextAlignment(.center)
+        let field = WorkoutNumberField(text: text, keyboard: keyboard)
+            .frame(minHeight: 32)
 
         if colorScheme == .dark {
             field
@@ -72,7 +88,9 @@ struct WorkoutSetRow: View {
                 .padding(.vertical, 6)
                 .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
         } else {
-            field.textFieldStyle(.roundedBorder)
+            field
+                .padding(.horizontal, 6)
+                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 6))
         }
     }
 }

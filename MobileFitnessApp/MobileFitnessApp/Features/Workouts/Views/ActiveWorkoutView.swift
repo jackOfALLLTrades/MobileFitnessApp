@@ -38,6 +38,7 @@ private struct ActiveWorkoutContent: View {
 
     // MARK: - Presentation State
 
+    @State private var showsCompactTimer = false
     @State private var showingFinishConfirmation = false
     @State private var showingFinishError = false
     @State private var showingDiscardConfirmation = false
@@ -76,13 +77,14 @@ private struct ActiveWorkoutContent: View {
 
     var body: some View {
         List {
-
-            // MARK: - Workout Header
-
-            WorkoutHeaderView(
-                startDate: session.startDate,
-                exerciseCount: orderedExercises.count
-            )
+            Section {
+                WorkoutHeaderView(
+                    startDate: session.startDate,
+                    exerciseCount: orderedExercises.count
+                )
+                .listRowSeparator(.hidden)
+                .themeListRow()
+            }
 
             // MARK: - Exercises
 
@@ -151,18 +153,50 @@ private struct ActiveWorkoutContent: View {
                 }
             )
         }
+        .scrollDismissesKeyboard(.interactively)
+        .onScrollGeometryChange(for: Int.self) { geometry in
+            let offset = geometry.contentOffset.y + geometry.contentInsets.top
+            // Separate thresholds prevent flickering near the header boundary.
+            return offset > 140 ? 1 : (offset < 40 ? -1 : 0)
+        } action: { _, region in
+            guard region != 0 else { return }
+            withAnimation(.easeInOut(duration: 0.2)) {
+                showsCompactTimer = region == 1
+            }
+        }
+        .background(WorkoutKeyboardDismissal())
         .themeBackground()
-        .navigationTitle(session.name)
+        .navigationTitle(showsCompactTimer ? "" : session.name)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
+        .toolbar(.visible, for: .navigationBar)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                minimizeButton
+            if !showsCompactTimer {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: minimizeWorkout) {
+                        Image(systemName: "chevron.down")
+                            .font(.headline)
+                    }
+                    .accessibilityLabel("Minimize workout")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Finish") { showingFinishConfirmation = true }
+                        .fontWeight(.semibold)
+                }
             }
-
-            ToolbarItem(placement: .topBarTrailing) {
-                finishButton
-            }
+        }
+        .toolbarBackground(showsCompactTimer ? .hidden : .automatic, for: .navigationBar)
+        .overlay(alignment: .top) {
+            ActiveWorkoutNavigationHeader(
+                session: session,
+                onMinimize: minimizeWorkout,
+                onFinish: { showingFinishConfirmation = true }
+            )
+            .padding(.horizontal, 12)
+            .offset(y: -44)
+            .opacity(showsCompactTimer ? 1 : 0)
+            .allowsHitTesting(showsCompactTimer)
+            .accessibilityHidden(!showsCompactTimer)
         }
 
         // MARK: - Exercise Selection
@@ -305,26 +339,6 @@ private struct ActiveWorkoutContent: View {
         }
     }
 
-    // MARK: - Toolbar Buttons
-
-    private var minimizeButton: some View {
-        Button {
-            workoutSessionManager.minimizeSession()
-            dismiss()
-        } label: {
-            Image(systemName: "chevron.down")
-                .font(.headline)
-        }
-        .accessibilityLabel("Minimize workout")
-    }
-
-    private var finishButton: some View {
-        Button("Finish") {
-            showingFinishConfirmation = true
-        }
-        .fontWeight(.semibold)
-    }
-
     // MARK: - Exercise Management
 
     private func prepareExerciseSelection() {
@@ -373,6 +387,11 @@ private struct ActiveWorkoutContent: View {
     }
 
     // MARK: - Workout Actions
+
+    private func minimizeWorkout() {
+        workoutSessionManager.minimizeSession()
+        dismiss()
+    }
 
     private func previousNotes(for exercise: WorkoutExercise) -> String? {
         PreviousPerformanceLookup().previousNotes(
