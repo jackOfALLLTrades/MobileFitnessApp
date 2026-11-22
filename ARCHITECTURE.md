@@ -27,6 +27,8 @@ Paths below are relative to `MobileFitnessApp/MobileFitnessApp`.
 | `Features/Workouts/Views` | Active workout UI, keyboard bridges, banners, and reorder overlay |
 | `Features/Workouts/ViewModels` | Workout input/editing state and independent reorder interaction state |
 | `Features/Workouts/Services` | Session persistence, routine synchronization, previous-performance lookup, and formatting |
+| `Features/History/Models` | Portable workout backup snapshots, independent of SwiftData |
+| `Features/History/Services` | Versioned CSV encoding/validation and isolated history import/export |
 | `Features/History/Views` | Full history, workout detail, shared history rows, and deletion dialogs |
 | `Features/History/ViewModels` | Shared confirmed-deletion state and action |
 | `Features/Profile/Views` | Profile, annual calendar, Settings, theme picker, and developer controls |
@@ -97,6 +99,14 @@ When finishing a workout:
 
 `DeveloperHistorySection` contains debug controls and confirmation UI. `DeveloperWorkoutHistory` contains demo generation, clearing, and persistence. Both are compiled only in DEBUG builds.
 
+## Workout history backup
+
+Settings embeds `WorkoutHistoryTransferSection`, which uses the system file exporter/importer for UTF-8 CSV files. `WorkoutHistoryTransferService` fetches completed sessions, maps them to `ArchivedWorkout` snapshots, and imports with a separate model context and a single save. Validation finishes before insertion; failed saves roll back only the import context. The active session, routines, and library are not changed.
+
+`WorkoutHistoryCSV` owns the version-1 schema and quoting rules. Each set is a row with repeated workout/exercise metadata. Empty sessions and exercises also have rows. Dates use UTC ISO 8601 with fractional seconds; weights are pounds, independent of display units; notes are a JSON string array inside an escaped CSV field. Reps-only and timed logging modes, unchecked sets, and empty values are retained.
+
+Imports append completed history. A canonical single-workout CSV fingerprint skips exact content matches in existing history and within the file. Changed workouts are imported as additional records; imports do not overwrite existing records. Restored sessions do not link to source routines. The importer accepts Bodies exports, not arbitrary CSV layouts from other apps. Save an export outside the app's container before deleting/reinstalling Bodies. Existing deleted workouts cannot be reconstructed by this feature.
+
 ## Naming and extraction conventions
 
 - Domain records use nouns: `Exercise`, `Routine`, `WorkoutSession`, `WorkoutExercise`, `WorkoutSet`.
@@ -114,6 +124,8 @@ When finishing a workout:
 An earlier cleanup renamed SwiftData entity `SessionExercise` to `WorkoutExercise` and the set relationship `sessionExercise` to `workoutExercise`. That earlier change supplied no migration. Older development installs may require a local data reset. The November 21 file organization cleanup introduces no further entity or stored-property renames and does not require a data reset.
 
 ## Verification
+
+Run `Scripts/test-workout-history-csv.sh` for standalone CSV round-trip and malformed-input checks. In Xcode, export a workout, import it into an empty test install, then import it again to verify exact matches are skipped. Confirm dates, notes, weights in both display units, timed/bodyweight sets, and completion states.
 
 Build and run in Xcode with an iOS 26 destination. Syntax parsing alone does not verify SwiftUI types, SwiftData schema loading, navigation, or gestures.
 

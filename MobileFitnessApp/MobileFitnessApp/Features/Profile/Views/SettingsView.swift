@@ -63,6 +63,8 @@ struct SettingsView: View {
             }
             .themeListRow()
 
+            WorkoutHistoryTransferSection()
+
 #if DEBUG
             DeveloperHistorySection()
 #endif
