@@ -2,6 +2,11 @@
 
 Newest planned work appears first. Completed items below preserve the earlier backlog.
 
+## Backup and swipe styling — November 21, 2026
+
+- [ ] **Refine swipe-to-delete appearance.** Make the revealed action fill its rectangular row area instead of using the native floating rounded button. Ensure delete/remove actions use destructive red consistently across themes. Defer custom swipe gestures until later.
+- [x] **Import/export completed workout history as CSV.** Add Settings backup actions for restoring lifts during testing. Preserve workout dates, exercise modes, all sets and completion states, stored weights in pounds, and notes. Validate before importing, append without replacing existing data, and skip exact matches. Device file-picker and SwiftData round-trip verification remains required.
+
 ## Phone testing backlog — November 21, 2026
 
 - [x] **Keep the active workout timer visible.** Preserve native navigation buttons and the full duration/exercise header at the top of the list, then swap navigation controls for a material banner with minimize, workout name, elapsed time, completion percentage, and Finish after scrolling past it.
@@ -42,4 +47,4 @@ Newest planned work appears first. Completed items below preserve the earlier ba
 
 - **Rest timer:** Default duration and whether checking off a set starts the timer automatically.
 - **Calendar week start:** Follow the device default or let users choose Sunday or Monday.
-- **Export workout history:** Download a CSV with workouts, sets, units, and notes.
+- **Expand backups:** Consider routines and active-workout backup in addition to completed-history CSV.
