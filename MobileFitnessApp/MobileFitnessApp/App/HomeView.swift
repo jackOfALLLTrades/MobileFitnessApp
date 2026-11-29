@@ -42,11 +42,12 @@ struct HomeView: View {
                     Label("History", systemImage: "clock.arrow.circlepath")
                 }
                 .tag(2)
-            
-            .tabItem {
-                Label("Profile", systemImage: "person")
-            }
-            .tag(2)
+
+            withWorkoutBanner(SettingsView())
+                .tabItem {
+                    Label("Settings", systemImage: "gearshape")
+                }
+                .tag(3)
         }
         .fullScreenCover(isPresented: activeWorkoutPresentation) {
             if let session = workoutSessionManager.activeSession {
