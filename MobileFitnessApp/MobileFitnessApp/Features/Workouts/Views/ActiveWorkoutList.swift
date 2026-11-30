@@ -72,10 +72,14 @@ struct ActiveWorkoutList: View {
                 )
             },
             weightBinding: { workoutSet in
-                editor.weightBinding(for: workoutSet, unit: weightUnit)
+                editor.weightBinding(
+                    for: workoutSet,
+                    unit: weightUnit,
+                    loggingMode: exercise.loggingMode
+                )
             },
             repsBinding: { workoutSet in
-                editor.repsBinding(for: workoutSet)
+                editor.repsBinding(for: workoutSet, loggingMode: exercise.loggingMode)
             },
             onToggleCompleted: { workoutSet in
                 editor.toggleCompleted(workoutSet)
