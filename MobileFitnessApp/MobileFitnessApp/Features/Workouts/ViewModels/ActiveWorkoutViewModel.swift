@@ -130,8 +130,12 @@ final class ActiveWorkoutViewModel {
     }
 
     func toggleCompleted(_ workoutSet: WorkoutSet) {
-        workoutSet.isCompleted.toggle()
-        saveChanges()
+        if workoutSet.isCompleted {
+                    workoutSet.isCompleted = false
+                } else if isFilled(workoutSet) {
+                    workoutSet.isCompleted = true
+                }
+                saveChanges()
     }
 
     // Renaming the snapshot preserves this workout exercise's existing sets.
@@ -207,7 +211,7 @@ final class ActiveWorkoutViewModel {
                 } else if let value = Double(normalizedValue) {
                     workoutSet.weight = unit.storedPounds(from: value)
                 }
-                self.autoCompleteIfFilled(workoutSet)
+                self.updateCompletion(workoutSet)
                 self.saveChanges()
             }
         )
@@ -227,7 +231,7 @@ final class ActiveWorkoutViewModel {
             set: { newValue in
                 self.repsDrafts[id] = newValue
                 workoutSet.reps = Int(newValue)
-                self.autoCompleteIfFilled(workoutSet)
+                self.updateCompletion(workoutSet)
                 self.saveChanges()
             }
         )
@@ -246,13 +250,15 @@ final class ActiveWorkoutViewModel {
         return availableExercises.filter { existingNames.contains($0.name.lowercased()) }
     }
     
-    private func autoCompleteIfFilled(_ workoutSet: WorkoutSet) {
-        let hasCount = (workoutSet.reps ?? 0) > 0
-        let needsWeight = workoutSet.workoutExercise?.loggingMode.showsWeight ?? true
-        let hasWeight = workoutSet.weight != nil
-        
-        if hasCount && (!needsWeight || hasWeight) {
-            workoutSet.isCompleted = true
+    private func isFilled(_ workoutSet: WorkoutSet) -> Bool {
+            let hasCount = (workoutSet.reps ?? 0) > 0
+            let needsWeight = workoutSet.workoutExercise?.loggingMode.showsWeight ?? true
+            let hasWeight = workoutSet.weight != nil
+
+            return hasCount && (!needsWeight || hasWeight)
         }
-    }
+
+        private func updateCompletion(_ workoutSet: WorkoutSet) {
+            workoutSet.isCompleted = isFilled(workoutSet)
+        }
 }
