@@ -9,10 +9,12 @@ import SwiftUI
 import SwiftData
 
 struct DashboardView: View {
+    @AppStorage(AppPreferences.userNameKey) private var userName = ""
+
     var body: some View {
         NavigationStack {
             WorkoutCalendarView()
-                .navigationTitle("Home")
+                .navigationTitle(userName.isEmpty ? "Home" : "Hello, \(userName)!")
         }
     }
 }

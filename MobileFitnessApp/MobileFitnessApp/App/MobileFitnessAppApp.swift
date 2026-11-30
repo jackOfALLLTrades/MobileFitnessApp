@@ -12,6 +12,7 @@ import SwiftData
 struct MobileFitnessAppApp: App {
 
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
+    @AppStorage(AppPreferences.hasOnboardedKey) private var hasOnboarded = false
 
     @StateObject private var workoutSessionManager =
         WorkoutSessionManager()
@@ -21,8 +22,12 @@ struct MobileFitnessAppApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
-                AppRootView()
-                    .environmentObject(workoutSessionManager)
+                if hasOnboarded {
+                    AppRootView()
+                        .environmentObject(workoutSessionManager)
+                } else {
+                    OnboardingView()
+                }
 
                 if showSplash {
                     SplashView {

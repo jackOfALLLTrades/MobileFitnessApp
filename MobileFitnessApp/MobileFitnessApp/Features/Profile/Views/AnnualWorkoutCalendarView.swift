@@ -15,11 +15,13 @@ struct AnnualWorkoutCalendarView: View {
     private let calendar: Calendar
     private let firstDay: Date
     private let nextYear: Date
+    private let now: Date
     private let cellSize: CGFloat = 12
     private let spacing: CGFloat = 3
     private let monthLabelHeight: CGFloat = 16
 
     init(calendar preferredCalendar: Calendar, now: Date = .now) {
+        self.now = now
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = preferredCalendar.locale
         calendar.timeZone = preferredCalendar.timeZone
@@ -43,18 +45,25 @@ struct AnnualWorkoutCalendarView: View {
         let workoutDays = Set(completedWorkouts.map { calendar.startOfDay(for: $0.startDate) })
 
         VStack(alignment: .leading, spacing: 8) {
-            ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: spacing) {
-                    weekdayLabels
-                    ForEach(weekStarts, id: \.self) { weekStart in
-                        weekColumn(starting: weekStart, workoutDays: workoutDays)
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal) {
+                    HStack(alignment: .top, spacing: spacing) {
+                        weekdayLabels
+                        ForEach(weekStarts, id: \.self) { weekStart in
+                            weekColumn(starting: weekStart, workoutDays: workoutDays)
+                                .id(weekStart)
+                        }
+                    }
+                    .padding(.bottom, 4)
+                    .padding(.trailing, 16)
+                }
+                .onAppear {
+                    if let currentWeekStart {
+                        proxy.scrollTo(currentWeekStart, anchor: .center)
                     }
                 }
-                .padding(.bottom, 4)
-                .padding(.trailing, 16)
+                .accessibilityLabel("Workout days this year")
             }
-            .defaultScrollAnchor(.leading)
-            .accessibilityLabel("Workout days this year")
 
             HStack(spacing: 6) {
                 Text(calendar.component(.year, from: firstDay).formatted(.number.grouping(.never)))
@@ -117,6 +126,13 @@ struct AnnualWorkoutCalendarView: View {
         }
     }
 
+    private var currentWeekStart: Date? {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: now)?.start else {
+            return nil
+        }
+        return calendar.startOfDay(for: week)
+    }
+    
     private var weekStarts: [Date] {
         guard var week = calendar.dateInterval(of: .weekOfYear, for: firstDay)?.start else {
             return []
