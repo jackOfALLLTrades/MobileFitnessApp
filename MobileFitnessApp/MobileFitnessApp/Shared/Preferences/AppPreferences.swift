@@ -14,5 +14,9 @@ enum AppPreferences {
     static let themeKey = "bodiesTheme"
     static let autoSaveRoutineSetsKey = "autoSaveRoutineSets"
     static let weightUnitKey = "workoutWeightUnit"
+    static let profileHeightCentimetersKey = "profile.heightCm"
+    static let profileWeightKilogramsKey = "profile.weightKg"
+    static let profileAgeKey = "profile.age"
+    static let profileLastHealthSyncKey = "profile.lastHealthSync"
 }
 
