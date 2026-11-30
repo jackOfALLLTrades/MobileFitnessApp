@@ -38,6 +38,14 @@ struct ProfileView: View {
                     AnnualWorkoutCalendarView(calendar: calendar)
                         .themeListRow()
                 }
+                Section("Progress") {
+                    NavigationLink {
+                        ExerciseProgressScreen()
+                    } label: {
+                        Label("Exercise Progress", systemImage: "chart.xyaxis.line")
+                    }
+                    .themeListRow()
+                }
                 Section("History") {
                     WorkoutHistoryRows(
                         sessions: Array(recentSessions.prefix(previewCount)),

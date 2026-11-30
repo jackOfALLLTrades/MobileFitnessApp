@@ -75,3 +75,15 @@ struct ExerciseProgressView: View {
         }
     }
 }
+
+struct ExerciseProgressScreen: View {
+    var body: some View {
+        ScrollView {
+            ExerciseProgressView()
+                .padding(.horizontal)
+        }
+        .themeBackground()
+        .navigationTitle("Progress")
+        .themedBackButton()
+    }
+}

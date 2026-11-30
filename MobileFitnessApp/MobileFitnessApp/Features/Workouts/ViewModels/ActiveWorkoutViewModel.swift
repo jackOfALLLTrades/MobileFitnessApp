@@ -129,7 +129,16 @@ final class ActiveWorkoutViewModel {
         saveChanges()
     }
 
-    func toggleCompleted(_ workoutSet: WorkoutSet) {
+    func toggleCompleted(
+        _ workoutSet: WorkoutSet,
+        loggingMode: ExerciseLoggingMode
+    ) {
+        if !workoutSet.isCompleted {
+            let hasReps = (workoutSet.reps ?? 0) > 0
+            let hasWeight = workoutSet.weight != nil
+            guard hasReps && (!loggingMode.showsWeight || hasWeight) else { return }
+        }
+
         workoutSet.isCompleted.toggle()
         saveChanges()
     }
@@ -157,9 +166,12 @@ final class ActiveWorkoutViewModel {
 
     // MARK: - Input Bindings
 
-    func addNote(to exercise: WorkoutExercise) {
-        exercise.noteEntries = exercise.visibleNotes + [WorkoutExerciseNote()]
+    @discardableResult
+    func addNote(to exercise: WorkoutExercise, text: String = "") -> UUID {
+        let note = WorkoutExerciseNote(text: text)
+        exercise.noteEntries = exercise.visibleNotes + [note]
         saveChanges()
+        return note.id
     }
 
     func removeNote(_ id: UUID, from exercise: WorkoutExercise) {
@@ -182,8 +194,7 @@ final class ActiveWorkoutViewModel {
 
     func weightBinding(
         for workoutSet: WorkoutSet,
-        unit: WorkoutWeightUnit,
-        loggingMode: ExerciseLoggingMode
+        unit: WorkoutWeightUnit
     ) -> Binding<String> {
 
         let id = workoutSet.persistentModelID
@@ -208,15 +219,13 @@ final class ActiveWorkoutViewModel {
                 } else if let value = Double(normalizedValue) {
                     workoutSet.weight = unit.storedPounds(from: value)
                 }
-                self.autoCompleteIfFilled(workoutSet, loggingMode: loggingMode)
                 self.saveChanges()
             }
         )
     }
 
     func repsBinding(
-        for workoutSet: WorkoutSet,
-        loggingMode: ExerciseLoggingMode
+        for workoutSet: WorkoutSet
     ) -> Binding<String> {
 
         let id = workoutSet.persistentModelID
@@ -229,7 +238,6 @@ final class ActiveWorkoutViewModel {
             set: { newValue in
                 self.repsDrafts[id] = newValue
                 workoutSet.reps = Int(newValue)
-                self.autoCompleteIfFilled(workoutSet, loggingMode: loggingMode)
                 self.saveChanges()
             }
         )
@@ -248,15 +256,4 @@ final class ActiveWorkoutViewModel {
         return availableExercises.filter { existingNames.contains($0.name.lowercased()) }
     }
     
-    private func autoCompleteIfFilled(
-        _ workoutSet: WorkoutSet,
-        loggingMode: ExerciseLoggingMode
-    ) {
-        let hasReps = (workoutSet.reps ?? 0) > 0
-        let hasWeight = workoutSet.weight != nil
-
-        if hasReps && (!loggingMode.showsWeight || hasWeight) {
-            workoutSet.isCompleted = true
-        }
-    }
 }

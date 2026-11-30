@@ -373,7 +373,13 @@ private struct ActiveWorkoutContent: View {
     private func prepareExerciseReplacement(
         for exercise: WorkoutExercise
     ) {
-        guard let targetExercise = availableExercises.first(
+        // The view's @Query can lag behind catalog seeding on first use.
+        ExerciseCatalog.seed(into: modelContext)
+        let catalog = (try? modelContext.fetch(
+            FetchDescriptor<Exercise>(sortBy: [SortDescriptor(\.name)])
+        )) ?? availableExercises
+
+        guard let targetExercise = catalog.first(
             where: {
                 $0.name.caseInsensitiveCompare(
                     exercise.exerciseName
@@ -385,7 +391,7 @@ private struct ActiveWorkoutContent: View {
         }
 
         selectedExercises = workoutEditor.selectedExercises(
-            in: session, from: availableExercises
+            in: session, from: catalog
         )
 
         exerciseBeingReplaced = exercise

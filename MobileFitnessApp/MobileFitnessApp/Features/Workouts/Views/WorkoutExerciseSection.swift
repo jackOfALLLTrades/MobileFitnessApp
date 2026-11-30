@@ -14,10 +14,12 @@ struct WorkoutExerciseSection: View {
 
     let previousNote: String?
     let noteBinding: (UUID) -> Binding<String>
-    let onAddNote: () -> Void
+    let onAddNote: (String) -> UUID
     let onRemoveNote: (UUID) -> Void
 
     @FocusState private var focusedNote: UUID?
+    @State private var noteSelection: TextSelection?
+    @State private var promotedPreviousNoteID: UUID?
     @GestureState private var quickReorderGestureActive = false
 
     let previousPerformance: (Int) -> String
@@ -64,7 +66,9 @@ struct WorkoutExerciseSection: View {
                             .onEnded { _ in onQuickReorderEnd() }
                     )
 
-                Button(action: onAddNote) {
+                Button {
+                    _ = onAddNote("")
+                } label: {
                     Image(systemName: "note.text.badge.plus")
                         .frame(width: 32, height: 32)
                 }
@@ -112,9 +116,31 @@ struct WorkoutExerciseSection: View {
                 if wasActive && !active { onQuickReorderEnd() }
             }
 
-            ForEach(exercise.visibleNotes) { note in
-                let showHint = note.id == exercise.visibleNotes.first?.id && focusedNote != note.id
+            if let previousNote,
+               !previousNote.isEmpty,
+               promotedPreviousNoteID == nil {
+                Button {
+                    editPreviousNote(previousNote)
+                } label: {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "note.text")
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
 
+                        Text(previousNote)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .buttonStyle(.plain)
+                .font(.subheadline)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Edit note from previous workout: \(previousNote)")
+                .listRowSeparator(.hidden)
+                .themeListRow()
+            }
+
+            ForEach(exercise.visibleNotes) { note in
                 HStack(alignment: .top) {
                     Image(systemName: "note.text")
                         .foregroundStyle(.secondary)
@@ -123,8 +149,7 @@ struct WorkoutExerciseSection: View {
                     TextField(
                         "Exercise notes",
                         text: noteBinding(note.id),
-                        prompt: Text(showHint ? (previousNote ?? "") : "")
-                            .foregroundColor(.secondary),
+                        selection: $noteSelection,
                         axis: .vertical
                     )
                     .focused($focusedNote, equals: note.id)
@@ -136,6 +161,9 @@ struct WorkoutExerciseSection: View {
                     Button(role: .destructive) {
                         if focusedNote == note.id { focusedNote = nil }
                         onRemoveNote(note.id)
+                        if promotedPreviousNoteID == note.id {
+                            promotedPreviousNoteID = nil
+                        }
                     } label: {
                         Label("Remove Note", systemImage: "trash")
                     }
@@ -189,6 +217,17 @@ struct WorkoutExerciseSection: View {
             )
             .listRowSeparator(.hidden)
             .themeListRow()
+        }
+    }
+
+    private func editPreviousNote(_ text: String) {
+        let noteID = onAddNote(text)
+        promotedPreviousNoteID = noteID
+
+        Task { @MainActor in
+            await Task.yield()
+            focusedNote = noteID
+            noteSelection = TextSelection(range: text.startIndex..<text.endIndex)
         }
     }
 }

@@ -57,10 +57,11 @@ struct ActiveWorkoutList: View {
     private func exerciseSection(for exercise: WorkoutExercise) -> WorkoutExerciseSection {
         WorkoutExerciseSection(
             exercise: exercise,
-            previousNote: exercise.visibleNotes.first?.text.isEmpty == true
+            previousNote: exercise.visibleNotes.isEmpty
+                || exercise.visibleNotes.first?.text.isEmpty == true
                 ? previousNotes(for: exercise) : nil,
             noteBinding: { editor.noteBinding(for: $0, in: exercise) },
-            onAddNote: { editor.addNote(to: exercise) },
+            onAddNote: { text in editor.addNote(to: exercise, text: text) },
             onRemoveNote: { editor.removeNote($0, from: exercise) },
             previousPerformance: { setOrder in
                 PreviousPerformanceLookup().previousPerformance(
@@ -72,17 +73,13 @@ struct ActiveWorkoutList: View {
                 )
             },
             weightBinding: { workoutSet in
-                editor.weightBinding(
-                    for: workoutSet,
-                    unit: weightUnit,
-                    loggingMode: exercise.loggingMode
-                )
+                editor.weightBinding(for: workoutSet, unit: weightUnit)
             },
             repsBinding: { workoutSet in
-                editor.repsBinding(for: workoutSet, loggingMode: exercise.loggingMode)
+                editor.repsBinding(for: workoutSet)
             },
             onToggleCompleted: { workoutSet in
-                editor.toggleCompleted(workoutSet)
+                editor.toggleCompleted(workoutSet, loggingMode: exercise.loggingMode)
             },
             onRemoveSet: { workoutSet in
                 editor.removeSet(workoutSet, from: exercise)

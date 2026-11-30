@@ -21,6 +21,19 @@ struct WorkoutSetRow: View {
 
     let onToggleCompleted: () -> Void
 
+    private var canCompleteSet: Bool {
+        let hasReps = (workoutSet.reps ?? 0) > 0
+        let hasWeight = workoutSet.weight != nil
+        return hasReps && (!loggingMode.showsWeight || hasWeight)
+    }
+
+    private var completionAccessibilityHint: String {
+        guard !canCompleteSet && !workoutSet.isCompleted else { return "" }
+        return loggingMode.showsWeight
+            ? "Enter weight and reps before completing this set."
+            : "Enter reps or seconds before completing this set."
+    }
+
     var body: some View {
         SetRowLayout(showsWeight: loggingMode.showsWeight) {
 
@@ -43,7 +56,12 @@ struct WorkoutSetRow: View {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 let completing = !workoutSet.isCompleted
                 onToggleCompleted()
-                if completing && !reduceMotion {
+                guard completing else {
+                    completionPulse = false
+                    return
+                }
+
+                if !reduceMotion {
                     withAnimation(.easeOut(duration: 0.12)) {
                         completionPulse = true
                     } completion: {
@@ -69,10 +87,12 @@ struct WorkoutSetRow: View {
                     ? "Mark set incomplete"
                     : "Mark set complete"
             )
+            .accessibilityHint(completionAccessibilityHint)
+            .disabled(!workoutSet.isCompleted && !canCompleteSet)
         }
         .padding(.vertical, 3)
-        .scaleEffect(completionPulse ? 1.015 : 1)
-        .sensoryFeedback(.impact(weight: .light), trigger: workoutSet.isCompleted)
+        .scaleEffect(completionPulse ? 1.040 : 1)
+        .sensoryFeedback(.impact(weight: .heavy), trigger: workoutSet.isCompleted)
     }
 
 }
