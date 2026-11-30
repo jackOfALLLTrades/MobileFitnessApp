@@ -25,6 +25,7 @@ struct ActiveWorkoutList: View {
     let onQuickReorder: (WorkoutExercise, CGPoint) -> Void
     let onQuickReorderEnd: () -> Void
     let onHeaderFrameChange: (PersistentIdentifier, CGRect) -> Void
+    let onPersonalRecord: ([PersonalRecordAchievement]) -> Void
 
     private var orderedExercises: [WorkoutExercise] {
         session.exercises.sorted { $0.order < $1.order }
@@ -57,10 +58,11 @@ struct ActiveWorkoutList: View {
     private func exerciseSection(for exercise: WorkoutExercise) -> WorkoutExerciseSection {
         WorkoutExerciseSection(
             exercise: exercise,
-            previousNote: exercise.visibleNotes.first?.text.isEmpty == true
+            previousNote: exercise.visibleNotes.isEmpty
+                || exercise.visibleNotes.first?.text.isEmpty == true
                 ? previousNotes(for: exercise) : nil,
             noteBinding: { editor.noteBinding(for: $0, in: exercise) },
-            onAddNote: { editor.addNote(to: exercise) },
+            onAddNote: { text in editor.addNote(to: exercise, text: text) },
             onRemoveNote: { editor.removeNote($0, from: exercise) },
             previousPerformance: { setOrder in
                 PreviousPerformanceLookup().previousPerformance(
@@ -78,8 +80,14 @@ struct ActiveWorkoutList: View {
                 editor.repsBinding(for: workoutSet)
             },
             onToggleCompleted: { workoutSet in
-                editor.toggleCompleted(workoutSet)
+                editor.toggleCompleted(
+                    workoutSet,
+                    exercise: exercise,
+                    in: session,
+                    previousSessions: workoutSessions
+                )
             },
+            onPersonalRecord: onPersonalRecord,
             onRemoveSet: { workoutSet in
                 editor.removeSet(workoutSet, from: exercise)
             },

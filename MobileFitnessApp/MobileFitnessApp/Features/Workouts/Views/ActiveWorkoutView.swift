@@ -55,6 +55,7 @@ private struct ActiveWorkoutContent: View {
     @State private var showingDeleteExerciseConfirmation = false
     @State private var showingReplacementUnavailable = false
     @State private var showingSettings = false
+    @State private var personalRecordCelebration: PersonalRecordCelebration?
 
     @State private var selectedExercises: [Exercise] = []
     @State private var exercisesToReorder: [WorkoutExercise] = []
@@ -245,7 +246,12 @@ private struct ActiveWorkoutContent: View {
                 updateQuickReorder(exercise, at: location)
             },
             onQuickReorderEnd: finishQuickReorder,
-            onHeaderFrameChange: { id, frame in exerciseHeaderFrames[id] = frame }
+            onHeaderFrameChange: { id, frame in exerciseHeaderFrames[id] = frame },
+            onPersonalRecord: { achievements in
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+                    personalRecordCelebration = PersonalRecordCelebration(achievements: achievements)
+                }
+            }
         )
     }
 
@@ -303,6 +309,18 @@ private struct ActiveWorkoutContent: View {
             if reorderViewModel.isActive {
                 WorkoutReorderOverlay(reorder: reorderViewModel)
                     .opacity(reorderViewModel.isDismissing ? 0 : 1)
+            }
+        }
+        .overlay(alignment: .top) {
+            if let personalRecordCelebration {
+                PersonalRecordCelebrationOverlay(celebration: personalRecordCelebration) {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+                        self.personalRecordCelebration = nil
+                    }
+                }
+                .id(personalRecordCelebration.id)
+                .padding(.top, 76)
+                .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .modifier(ActiveWorkoutNavigation(
@@ -373,7 +391,13 @@ private struct ActiveWorkoutContent: View {
     private func prepareExerciseReplacement(
         for exercise: WorkoutExercise
     ) {
-        guard let targetExercise = availableExercises.first(
+        // The view's @Query can lag behind catalog seeding on first use.
+        ExerciseCatalog.seed(into: modelContext)
+        let catalog = (try? modelContext.fetch(
+            FetchDescriptor<Exercise>(sortBy: [SortDescriptor(\.name)])
+        )) ?? availableExercises
+
+        guard let targetExercise = catalog.first(
             where: {
                 $0.name.caseInsensitiveCompare(
                     exercise.exerciseName
@@ -385,7 +409,7 @@ private struct ActiveWorkoutContent: View {
         }
 
         selectedExercises = workoutEditor.selectedExercises(
-            in: session, from: availableExercises
+            in: session, from: catalog
         )
 
         exerciseBeingReplaced = exercise
@@ -413,7 +437,6 @@ private struct ActiveWorkoutContent: View {
                 updateRoutine: updateRoutine,
                 autoSaveRoutineSets: autoSaveRoutineSets
             )
-            dismiss()
         } catch {
             showingFinishError = true
             print("Failed to finish workout: \(error)")

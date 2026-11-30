@@ -128,6 +128,7 @@ struct RoutineEditorView: View {
         .preferredColorScheme(theme.colorScheme)
         .navigationTitle(isEditing ? "Edit Routine" : "New Routine")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") {

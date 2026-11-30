@@ -11,6 +11,8 @@ import UIKit
 struct WorkoutSetRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var completionPulse = false
+    @State private var personalRecordPulse = false
+    @State private var confettiBurstID: UUID?
 
     let workoutSet: WorkoutSet
     let loggingMode: ExerciseLoggingMode
@@ -19,7 +21,25 @@ struct WorkoutSetRow: View {
     @Binding var weightText: String
     @Binding var repsText: String
 
-    let onToggleCompleted: () -> Void
+    let onToggleCompleted: () -> [PersonalRecordAchievement]
+    let onPersonalRecord: ([PersonalRecordAchievement]) -> Void
+
+    private var rowScale: CGFloat {
+        personalRecordPulse ? 1.08 : (completionPulse ? 1.040 : 1)
+    }
+
+    private var canCompleteSet: Bool {
+        let hasReps = (workoutSet.reps ?? 0) > 0
+        let hasWeight = workoutSet.weight != nil
+        return hasReps && (!loggingMode.showsWeight || hasWeight)
+    }
+
+    private var completionAccessibilityHint: String {
+        guard !canCompleteSet && !workoutSet.isCompleted else { return "" }
+        return loggingMode.showsWeight
+            ? "Enter weight and reps before completing this set."
+            : "Enter reps or seconds before completing this set."
+    }
 
     var body: some View {
         SetRowLayout(showsWeight: loggingMode.showsWeight) {
@@ -42,8 +62,27 @@ struct WorkoutSetRow: View {
             Button {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 let completing = !workoutSet.isCompleted
-                onToggleCompleted()
-                if completing && !reduceMotion {
+                let achievements = onToggleCompleted()
+                guard completing else {
+                    completionPulse = false
+                    return
+                }
+
+                if !reduceMotion, !achievements.isEmpty {
+                    confettiBurstID = UUID()
+                    onPersonalRecord(achievements)
+                    withAnimation(.easeOut(duration: 0.12)) {
+                        personalRecordPulse = true
+                    } completion: {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.62)) {
+                            personalRecordPulse = false
+                        }
+                    }
+                } else if !achievements.isEmpty {
+                    onPersonalRecord(achievements)
+                }
+
+                if !reduceMotion && achievements.isEmpty {
                     withAnimation(.easeOut(duration: 0.12)) {
                         completionPulse = true
                     } completion: {
@@ -69,10 +108,18 @@ struct WorkoutSetRow: View {
                     ? "Mark set incomplete"
                     : "Mark set complete"
             )
+            .accessibilityHint(completionAccessibilityHint)
+            .disabled(!workoutSet.isCompleted && !canCompleteSet)
         }
         .padding(.vertical, 3)
-        .scaleEffect(completionPulse ? 1.015 : 1)
-        .sensoryFeedback(.impact(weight: .light), trigger: workoutSet.isCompleted)
+        .scaleEffect(rowScale)
+        .overlay {
+            if let confettiBurstID {
+                PersonalRecordConfettiBurst()
+                    .id(confettiBurstID)
+            }
+        }
+        .sensoryFeedback(.impact(weight: .heavy), trigger: workoutSet.isCompleted)
     }
 
 }

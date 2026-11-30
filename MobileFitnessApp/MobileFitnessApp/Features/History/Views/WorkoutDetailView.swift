@@ -76,6 +76,15 @@ struct WorkoutDetailView: View {
         .navigationTitle(session.name)
         .themedBackButton()
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    WorkoutSummaryView(session: session)
+                } label: {
+                    Label("Summary", systemImage: "chart.bar.xaxis")
+                }
+            }
+        }
     }
     
     private func notes(for exercise: WorkoutExercise) -> [WorkoutExerciseNote] {
