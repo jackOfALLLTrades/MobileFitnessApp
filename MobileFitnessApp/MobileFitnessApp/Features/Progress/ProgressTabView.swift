@@ -11,6 +11,9 @@ struct ProgressTabView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section("This Week") {
+                    ProgressStatsView()
+                }
                 Section("Exercise Progress") {
                     ExerciseProgressView()
                 }
