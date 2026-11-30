@@ -31,6 +31,17 @@ struct WorkoutDetailView: View {
                         value: WorkoutDurationFormatter.string(since: session.startDate, now: endDate)
                     )
                 }
+                
+                LabeledContent(
+                    "Calories",
+                    value: session.caloriesBurned.map { "~\(Int($0.rounded())) kcal" } ?? "—"
+                )
+            } footer: {
+                if session.caloriesBurned == nil {
+                    Text("Calories are estimated when a workout is finished, and need your weight saved in Settings and at least one completed set.")
+                } else {
+                    Text("Calories are a rough estimate based on your weight at the time and the sets you completed.")
+                }
             }
             
             if exercises.isEmpty {

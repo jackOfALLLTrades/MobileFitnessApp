@@ -38,15 +38,25 @@ struct WorkoutHistoryView: View {
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                                 
-                                Text("\(session.exercises.count) exercises")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                HStack(spacing: 12) {
+                                    Text("\(session.exercises.count) exercises")
+                                    
+                                    if let calories = session.caloriesBurned {
+                                        Label(
+                                            "~\(Int(calories.rounded())) kcal",
+                                            systemImage: "flame"
+                                        )
+                                    }
+                                }
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                             }
                             .padding(.vertical, 4)
                         }
-                    } .navigationTitle("History")
+                    }
                 }
             }
+            .navigationTitle("History")
         }
     }
 }

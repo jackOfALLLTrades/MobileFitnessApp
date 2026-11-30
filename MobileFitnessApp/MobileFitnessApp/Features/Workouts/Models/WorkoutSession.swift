@@ -16,6 +16,11 @@ final class WorkoutSession {
     var endDate: Date?
     var isCompleted: Bool
 
+    /// Estimated kcal burned, frozen when the workout is finished.
+    /// nil for unfinished workouts, workouts finished before this existed,
+    /// or when no body weight / completed sets were available.
+    var caloriesBurned: Double?
+
     @Relationship(deleteRule: .cascade, inverse: \WorkoutExercise.session)
     var exercises: [WorkoutExercise] = []
 
