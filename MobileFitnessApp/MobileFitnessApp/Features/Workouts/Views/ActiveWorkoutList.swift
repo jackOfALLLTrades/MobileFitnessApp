@@ -25,6 +25,7 @@ struct ActiveWorkoutList: View {
     let onQuickReorder: (WorkoutExercise, CGPoint) -> Void
     let onQuickReorderEnd: () -> Void
     let onHeaderFrameChange: (PersistentIdentifier, CGRect) -> Void
+    let onPersonalRecord: ([PersonalRecordAchievement]) -> Void
 
     private var orderedExercises: [WorkoutExercise] {
         session.exercises.sorted { $0.order < $1.order }
@@ -79,8 +80,14 @@ struct ActiveWorkoutList: View {
                 editor.repsBinding(for: workoutSet)
             },
             onToggleCompleted: { workoutSet in
-                editor.toggleCompleted(workoutSet, loggingMode: exercise.loggingMode)
+                editor.toggleCompleted(
+                    workoutSet,
+                    exercise: exercise,
+                    in: session,
+                    previousSessions: workoutSessions
+                )
             },
+            onPersonalRecord: onPersonalRecord,
             onRemoveSet: { workoutSet in
                 editor.removeSet(workoutSet, from: exercise)
             },

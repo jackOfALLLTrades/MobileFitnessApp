@@ -47,7 +47,15 @@ struct AppRootView: View {
 
         }
         .fullScreenCover(isPresented: activeWorkoutPresentation) {
-            if let session = workoutSessionManager.activeSession {
+            if let session = workoutSessionManager.summarySession {
+                NavigationStack {
+                    WorkoutSummaryView(session: session) {
+                        workoutSessionManager.dismissSummary()
+                    }
+                }
+                .tint(theme.accent)
+                .preferredColorScheme(theme.colorScheme)
+            } else if let session = workoutSessionManager.activeSession {
                 NavigationStack {
                     ActiveWorkoutView(session: session)
                 }
@@ -108,12 +116,17 @@ struct AppRootView: View {
     private var activeWorkoutPresentation: Binding<Bool> {
         Binding(
             get: {
-                workoutSessionManager.activeSession != nil &&
-                !workoutSessionManager.isMinimized
+                workoutSessionManager.summarySession != nil
+                    || (workoutSessionManager.activeSession != nil
+                        && !workoutSessionManager.isMinimized)
             },
             set: { isPresented in
                 if !isPresented {
-                    workoutSessionManager.minimizeSession()
+                    if workoutSessionManager.summarySession != nil {
+                        workoutSessionManager.dismissSummary()
+                    } else {
+                        workoutSessionManager.minimizeSession()
+                    }
                 }
             }
         )

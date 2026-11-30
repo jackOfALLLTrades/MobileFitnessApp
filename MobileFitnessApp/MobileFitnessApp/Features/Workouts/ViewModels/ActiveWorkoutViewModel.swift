@@ -18,6 +18,7 @@ final class ActiveWorkoutViewModel {
     // Keep partially typed values (such as "17.") intact while the numeric model is saved.
     private var weightDrafts: [PersistentIdentifier: (text: String, unit: WorkoutWeightUnit)] = [:]
     private var repsDrafts: [PersistentIdentifier: String] = [:]
+    private var announcedPersonalRecords: [String: Double] = [:]
 
     private let modelContext: ModelContext
 
@@ -131,16 +132,33 @@ final class ActiveWorkoutViewModel {
 
     func toggleCompleted(
         _ workoutSet: WorkoutSet,
-        loggingMode: ExerciseLoggingMode
-    ) {
+        exercise: WorkoutExercise,
+        in session: WorkoutSession,
+        previousSessions: [WorkoutSession]
+    ) -> [PersonalRecordAchievement] {
+        var achievements: [PersonalRecordAchievement] = []
         if !workoutSet.isCompleted {
             let hasReps = (workoutSet.reps ?? 0) > 0
             let hasWeight = workoutSet.weight != nil
-            guard hasReps && (!loggingMode.showsWeight || hasWeight) else { return }
+            guard hasReps && (!exercise.loggingMode.showsWeight || hasWeight) else { return [] }
+            achievements = PersonalRecordDetector().newAchievements(
+                for: workoutSet,
+                exercise: exercise,
+                in: session,
+                previousSessions: previousSessions
+            )
         }
 
         workoutSet.isCompleted.toggle()
         saveChanges()
+
+        return achievements.filter { achievement in
+            let key = "\(achievement.exerciseName.lowercased())|\(achievement.kind.rawValue)"
+            let previousValue = announcedPersonalRecords[key] ?? 0
+            guard achievement.recordValue > previousValue else { return false }
+            announcedPersonalRecords[key] = achievement.recordValue
+            return true
+        }
     }
 
     // Renaming the snapshot preserves this workout exercise's existing sets.

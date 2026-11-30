@@ -27,7 +27,8 @@ struct WorkoutExerciseSection: View {
     let weightBinding: (WorkoutSet) -> Binding<String>
     let repsBinding: (WorkoutSet) -> Binding<String>
 
-    let onToggleCompleted: (WorkoutSet) -> Void
+    let onToggleCompleted: (WorkoutSet) -> [PersonalRecordAchievement]
+    let onPersonalRecord: ([PersonalRecordAchievement]) -> Void
     let onRemoveSet: (WorkoutSet) -> Void
     let onAddSet: () -> Void
 
@@ -186,7 +187,8 @@ struct WorkoutExerciseSection: View {
                     repsText: repsBinding(workoutSet),
                     onToggleCompleted: {
                         onToggleCompleted(workoutSet)
-                    }
+                    },
+                    onPersonalRecord: onPersonalRecord
                 )
                 .themeListRow()
                 .swipeActions(
