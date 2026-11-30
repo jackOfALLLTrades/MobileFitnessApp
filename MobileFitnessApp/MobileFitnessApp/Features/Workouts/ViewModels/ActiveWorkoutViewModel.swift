@@ -18,6 +18,7 @@ final class ActiveWorkoutViewModel {
     // Keep partially typed values (such as "17.") intact while the numeric model is saved.
     private var weightDrafts: [PersistentIdentifier: (text: String, unit: WorkoutWeightUnit)] = [:]
     private var repsDrafts: [PersistentIdentifier: String] = [:]
+    private var announcedPersonalRecords: [String: Double] = [:]
 
     private let modelContext: ModelContext
 
@@ -129,9 +130,35 @@ final class ActiveWorkoutViewModel {
         saveChanges()
     }
 
-    func toggleCompleted(_ workoutSet: WorkoutSet) {
+    func toggleCompleted(
+        _ workoutSet: WorkoutSet,
+        exercise: WorkoutExercise,
+        in session: WorkoutSession,
+        previousSessions: [WorkoutSession]
+    ) -> [PersonalRecordAchievement] {
+        var achievements: [PersonalRecordAchievement] = []
+        if !workoutSet.isCompleted {
+            let hasReps = (workoutSet.reps ?? 0) > 0
+            let hasWeight = workoutSet.weight != nil
+            guard hasReps && (!exercise.loggingMode.showsWeight || hasWeight) else { return [] }
+            achievements = PersonalRecordDetector().newAchievements(
+                for: workoutSet,
+                exercise: exercise,
+                in: session,
+                previousSessions: previousSessions
+            )
+        }
+
         workoutSet.isCompleted.toggle()
         saveChanges()
+
+        return achievements.filter { achievement in
+            let key = "\(achievement.exerciseName.lowercased())|\(achievement.kind.rawValue)"
+            let previousValue = announcedPersonalRecords[key] ?? 0
+            guard achievement.recordValue > previousValue else { return false }
+            announcedPersonalRecords[key] = achievement.recordValue
+            return true
+        }
     }
 
     // Renaming the snapshot preserves this workout exercise's existing sets.
@@ -157,9 +184,12 @@ final class ActiveWorkoutViewModel {
 
     // MARK: - Input Bindings
 
-    func addNote(to exercise: WorkoutExercise) {
-        exercise.noteEntries = exercise.visibleNotes + [WorkoutExerciseNote()]
+    @discardableResult
+    func addNote(to exercise: WorkoutExercise, text: String = "") -> UUID {
+        let note = WorkoutExerciseNote(text: text)
+        exercise.noteEntries = exercise.visibleNotes + [note]
         saveChanges()
+        return note.id
     }
 
     func removeNote(_ id: UUID, from exercise: WorkoutExercise) {
@@ -207,7 +237,6 @@ final class ActiveWorkoutViewModel {
                 } else if let value = Double(normalizedValue) {
                     workoutSet.weight = unit.storedPounds(from: value)
                 }
-                self.autoCompleteIfFilled(workoutSet)
                 self.saveChanges()
             }
         )
@@ -227,7 +256,6 @@ final class ActiveWorkoutViewModel {
             set: { newValue in
                 self.repsDrafts[id] = newValue
                 workoutSet.reps = Int(newValue)
-                self.autoCompleteIfFilled(workoutSet)
                 self.saveChanges()
             }
         )
@@ -246,12 +274,4 @@ final class ActiveWorkoutViewModel {
         return availableExercises.filter { existingNames.contains($0.name.lowercased()) }
     }
     
-    private func autoCompleteIfFilled(_ workoutSet: WorkoutSet) {
-        let hasReps = (workoutSet.reps ?? 0) > 0
-        let hasWeight = workoutSet.weight != nil
-        
-        if hasReps && hasWeight {
-            workoutSet.isCompleted = true
-        }
-    }
 }
