@@ -39,6 +39,7 @@ struct AppRootView: View {
                 }
                 .tag(1)
             withWorkoutBanner(HistoryView())
+                .id(selectedTab == 2)
                 .tabItem {
                     Label("History", systemImage: "calendar")
                 }
