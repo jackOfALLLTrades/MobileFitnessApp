@@ -150,16 +150,18 @@ final class ActiveWorkoutViewModel {
         }
         
         workoutSet.isCompleted.toggle()
-        saveChanges()
         
-        return achievements.filter { achievement in
+        let newAchievements = achievements.filter { achievement in
             let key = "\(achievement.exerciseName.lowercased())|\(achievement.kind.rawValue)"
             let previousValue = announcedPersonalRecords[key] ?? 0
             guard achievement.recordValue > previousValue else { return false }
             announcedPersonalRecords[key] = achievement.recordValue
             return true
         }
-        
+
+        workoutSet.isPersonalRecord = workoutSet.isCompleted && !newAchievements.isEmpty
+        saveChanges()
+        return newAchievements
     }
     
     // Renaming the snapshot preserves this workout exercise's existing sets.
@@ -285,6 +287,7 @@ final class ActiveWorkoutViewModel {
 
         if workoutSet.isCompleted && !isFilled {
             workoutSet.isCompleted = false
+            workoutSet.isPersonalRecord = false
         }
     }
 }

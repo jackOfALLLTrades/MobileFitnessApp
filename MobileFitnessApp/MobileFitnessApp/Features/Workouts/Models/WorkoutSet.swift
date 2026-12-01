@@ -14,6 +14,7 @@ final class WorkoutSet {
     var weight: Double?
     var reps: Int?
     var isCompleted: Bool
+    var isPersonalRecord: Bool?
     var order: Int = 0
 
     var workoutExercise: WorkoutExercise?
@@ -26,6 +27,7 @@ final class WorkoutSet {
         self.weight = weight
         self.reps = reps
         self.isCompleted = false
+        self.isPersonalRecord = false
         self.order = order
     }
 }

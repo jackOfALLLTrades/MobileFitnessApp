@@ -170,17 +170,22 @@ struct ExerciseProgressView: View {
     }
 
     private func muscleGroup(for exerciseName: String) -> String {
-        for exercise in exercises where exercise.name == exerciseName {
-            if let group = exercise.muscleGroup, !group.isEmpty {
-                for knownGroup in ExerciseBrowser.muscleGroupOrder {
-                    if knownGroup.caseInsensitiveCompare(group) == .orderedSame {
-                        return knownGroup
-                    }
-                }
-                return group
+        let savedGroup = exercises.first(where: { $0.name == exerciseName })?.muscleGroup
+        let catalogGroup = ExerciseCatalog.builtInExercises
+            .first(where: { $0.name == exerciseName })?.muscleGroup
+
+        guard let group = [savedGroup, catalogGroup]
+            .compactMap({ $0 })
+            .first(where: { !$0.isEmpty }) else {
+            return "Other"
+        }
+
+        for knownGroup in ExerciseBrowser.muscleGroupOrder {
+            if knownGroup.caseInsensitiveCompare(group) == .orderedSame {
+                return knownGroup
             }
         }
-        return "Other"
+        return group
     }
 }
 

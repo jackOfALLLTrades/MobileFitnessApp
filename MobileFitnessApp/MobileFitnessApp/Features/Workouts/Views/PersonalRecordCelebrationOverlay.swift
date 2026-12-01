@@ -79,16 +79,22 @@ struct PersonalRecordConfettiBurst: View {
     var body: some View {
         GeometryReader { geometry in
             ForEach(0..<22, id: \.self) { index in
-                let angle = Double(index) * (2 * .pi / 22) - .pi / 2
-                let distance: CGFloat = hasBurst ? CGFloat(58 + (index % 5) * 10) : 0
+                let column = index % 11
+                let row = index / 11
+                let horizontalOffset = hasBurst
+                    ? (CGFloat(column) / 10 - 0.5) * geometry.size.width * 0.88
+                    : 0
+                let verticalOffset = hasBurst
+                    ? CGFloat(row == 0 ? -1 : 1) * CGFloat(7 + (column % 4) * 4)
+                    : 0
 
                 RoundedRectangle(cornerRadius: 2)
                     .fill(colors[index % colors.count])
                     .frame(width: 6, height: 11)
                     .rotationEffect(.degrees(hasBurst ? Double(index * 31) : 0))
                     .position(
-                        x: geometry.size.width / 2 + CGFloat(cos(angle)) * distance,
-                        y: geometry.size.height / 2 + CGFloat(sin(angle)) * distance
+                        x: geometry.size.width / 2 + horizontalOffset,
+                        y: geometry.size.height / 2 + verticalOffset
                     )
                     .opacity(hasBurst ? 0 : 1)
                     .animation(

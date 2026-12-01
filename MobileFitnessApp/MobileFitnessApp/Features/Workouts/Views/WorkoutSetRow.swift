@@ -10,6 +10,7 @@ import UIKit
 
 struct WorkoutSetRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
     @State private var completionPulse = false
     @State private var personalRecordPulse = false
     @State private var confettiBurstID: UUID?
@@ -46,6 +47,22 @@ struct WorkoutSetRow: View {
 
             Text("\(workoutSet.order + 1)")
                 .font(.subheadline.weight(.medium))
+                .frame(width: 30)
+                .overlay(alignment: .trailing) {
+                    if workoutSet.isPersonalRecord == true {
+                        Image(systemName: "trophy.fill")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                            .offset(x: 17)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(
+                    workoutSet.isPersonalRecord == true
+                        ? "Set \(workoutSet.order + 1), personal record"
+                        : "Set \(workoutSet.order + 1)"
+                )
         } previous: {
 
             Text(previousPerformance)
@@ -69,7 +86,18 @@ struct WorkoutSetRow: View {
                 }
 
                 if !reduceMotion, !achievements.isEmpty {
-                    confettiBurstID = UUID()
+                    let burstID = UUID()
+                    confettiBurstID = burstID
+                    Task { @MainActor in
+                        do {
+                            try await Task.sleep(for: .seconds(1.1))
+                        } catch {
+                            return
+                        }
+                        if confettiBurstID == burstID {
+                            confettiBurstID = nil
+                        }
+                    }
                     onPersonalRecord(achievements)
                     withAnimation(.easeOut(duration: 0.12)) {
                         personalRecordPulse = true
@@ -118,6 +146,9 @@ struct WorkoutSetRow: View {
                 PersonalRecordConfettiBurst()
                     .id(confettiBurstID)
             }
+        }
+        .onDisappear {
+            confettiBurstID = nil
         }
         .sensoryFeedback(.impact(weight: .heavy), trigger: workoutSet.isCompleted)
     }
