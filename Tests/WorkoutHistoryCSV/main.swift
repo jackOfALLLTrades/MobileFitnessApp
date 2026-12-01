@@ -1,6 +1,6 @@
 //
 //  main.swift
-//  MobileFitnessApp
+//  Bodies
 //
 //  Created by Brooks Coleman on 11/21/26.
 //

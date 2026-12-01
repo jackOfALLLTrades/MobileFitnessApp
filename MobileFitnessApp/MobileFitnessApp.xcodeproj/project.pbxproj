@@ -250,6 +250,7 @@
 				CODE_SIGN_ENTITLEMENTS = MobileFitnessApp/MobileFitnessApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 7GLH238JGR;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Bodies reads your height, weight, and date of birth from Apple Health to fill in your profile.";
@@ -284,6 +285,7 @@
 				CODE_SIGN_ENTITLEMENTS = MobileFitnessApp/MobileFitnessApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 7GLH238JGR;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Bodies reads your height, weight, and date of birth from Apple Health to fill in your profile.";

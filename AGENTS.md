@@ -5,7 +5,7 @@ For new Swift files, follow the existing seven-line comment header so imports/co
 ```swift
 //
 //  FileName.swift
-//  MobileFitnessApp
+//  Bodies
 //
 //  Created by [Group Member] on M/D/YY.
 //

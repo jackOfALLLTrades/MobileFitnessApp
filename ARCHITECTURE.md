@@ -14,7 +14,7 @@ Weights are stored in pounds. `WorkoutWeightUnit` converts at input and display 
 
 ## Folder map
 
-Paths below are relative to `MobileFitnessApp/MobileFitnessApp`.
+Paths below are relative to `MobileFitnessApp/Bodies`.
 
 | Folder | Responsibility |
 | --- | --- |
@@ -43,7 +43,7 @@ Paths below are relative to `MobileFitnessApp/MobileFitnessApp`.
 
 ### App and dashboard
 
-`MobileFitnessAppApp` registers the model container, creates the session manager, applies appearance, and presents the splash over `AppRootView`. `AppRootView` owns the Home, Workout, and Profile tabs, minimized workout banners, and full-screen active workout presentation. `DashboardView` owns the Home navigation stack and displays `WorkoutCalendarView`.
+`BodiesApp` registers the model container, creates the session manager, applies appearance, and presents the splash over `AppRootView`. `AppRootView` owns the Home, Workout, and Profile tabs, minimized workout banners, and full-screen active workout presentation. `DashboardView` owns the Home navigation stack and displays `WorkoutCalendarView`.
 
 `TabScrollMarginEnvironment` defines the shared bottom-scroll-margin environment value. The app root supplies it to tab content so lists can accommodate a minimized workout banner.
 
