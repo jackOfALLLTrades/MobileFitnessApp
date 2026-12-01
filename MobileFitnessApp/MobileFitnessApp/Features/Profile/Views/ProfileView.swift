@@ -9,6 +9,8 @@ import SwiftUI
 import SwiftData
 
 struct HistoryView: View {
+    let navigationResetID: UUID
+
     @Environment(\.calendar) private var calendar
     @Environment(\.tabBottomScrollMargin) private var tabBottomScrollMargin
     @AppStorage(AppPreferences.historyPreviewCountKey)
@@ -17,7 +19,9 @@ struct HistoryView: View {
     @Query private var recentSessions: [WorkoutSession]
     @State private var history = WorkoutHistoryViewModel()
 
-    init() {
+    init(navigationResetID: UUID) {
+        self.navigationResetID = navigationResetID
+
         var descriptor = FetchDescriptor<WorkoutSession>(
             predicate: #Predicate { $0.isCompleted },
             sortBy: [SortDescriptor(\WorkoutSession.startDate, order: .reverse)]
@@ -63,5 +67,6 @@ struct HistoryView: View {
             }
             .workoutDeletionDialogs(using: history)
         }
+        .id(navigationResetID)
     }
 }

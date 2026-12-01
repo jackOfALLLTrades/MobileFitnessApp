@@ -60,16 +60,6 @@ struct ExerciseInfoView: View {
             }
             .themeListRow()
 
-            if info.imageURL == nil,
-               info.name.lowercased() != exerciseName.lowercased() {
-                Section {
-                    Text("Showing info for \(info.name)")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                .themeListRow()
-            }
-
             if !info.primaryMuscles.isEmpty {
                 Section("Target Muscles") {
                     Text(info.primaryMuscles.joined(separator: ", "))

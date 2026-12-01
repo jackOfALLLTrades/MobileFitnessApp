@@ -20,6 +20,7 @@ struct AppRootView: View {
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
 
     @State private var selectedTab = 0
+    @State private var historyNavigationID = UUID()
     @State private var showingCancelConfirmation = false
 
     // MARK: - Content
@@ -38,13 +39,17 @@ struct AppRootView: View {
                     Label("Workout", systemImage: "dumbbell")
                 }
                 .tag(1)
-            withWorkoutBanner(HistoryView())
-                .id(selectedTab == 2)
+            withWorkoutBanner(HistoryView(navigationResetID: historyNavigationID))
                 .tabItem {
                     Label("History", systemImage: "calendar")
                 }
                 .tag(2)
 
+        }
+        .onChange(of: selectedTab) { previousTab, newTab in
+            if previousTab == 2 && newTab != 2 {
+                historyNavigationID = UUID()
+            }
         }
         .fullScreenCover(isPresented: activeWorkoutPresentation) {
             if let session = workoutSessionManager.summarySession {
