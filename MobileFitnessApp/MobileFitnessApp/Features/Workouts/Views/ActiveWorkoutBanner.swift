@@ -59,7 +59,7 @@ struct ActiveWorkoutBanner: View {
                     .fill(.ultraThinMaterial)
                     .overlay {
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(theme.background.opacity(0.30))
+                            .fill(theme.surface.opacity(0.30))
                     }
                     .overlay {
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
