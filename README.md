@@ -2,6 +2,10 @@
 
 Bodies is a native iOS workout tracker built with SwiftUI and SwiftData. It helps you plan routines, log workouts, and review training history.
 
+## Contributors
+
+Brooks Coleman
+
 ## Features
 
 - **Home dashboard** with recent workout information, training activity, exercise progress, and muscles worked.
