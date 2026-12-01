@@ -22,5 +22,13 @@ enum AppPreferences {
     static let hasOnboardedKey = "hasOnboarded"
     static let userNameKey = "userName"
     static let showOnboardingDemoKey = "developer.showOnboardingDemo"
+    static let customThemesKey = "customThemes.v1"
+    static let selectedCustomThemeIDKey = "customThemes.selectedID"
+    static let lastPresetThemeKey = "customThemes.lastPreset"
+
+    // Legacy keys used by the single-custom-theme implementation.
+    static let legacyCustomBackgroundKey = "customThemeBackground"
+    static let legacyCustomSurfaceKey = "customThemeSurface"
+    static let legacyCustomAccentKey = "customThemeAccent"
 }
 
