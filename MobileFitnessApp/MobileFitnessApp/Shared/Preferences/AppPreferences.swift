@@ -18,5 +18,8 @@ enum AppPreferences {
     static let profileWeightKilogramsKey = "profile.weightKg"
     static let profileAgeKey = "profile.age"
     static let profileLastHealthSyncKey = "profile.lastHealthSync"
+    static let hasOnboardedKey = "hasOnboarded"
+    static let userNameKey = "userName"
+    static let showOnboardingDemoKey = "developer.showOnboardingDemo"
 }
 

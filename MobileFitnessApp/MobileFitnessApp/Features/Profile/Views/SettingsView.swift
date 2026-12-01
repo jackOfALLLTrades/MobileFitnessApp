@@ -8,6 +8,9 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @AppStorage(AppPreferences.userNameKey)
+    private var userName = ""
+
     @AppStorage(AppPreferences.profileHeightCentimetersKey)
     private var heightCentimeters = 0.0
 
@@ -98,11 +101,16 @@ struct SettingsView: View {
 
     private var bodyStatsSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Import your measurements from Apple Health or enter them manually. Height and body weight follow the selected weight unit system.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            HStack {
+                Text("Name")
+                Spacer()
+                TextField("—", text: $userName)
+                    .textContentType(.name)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 180)
+            }
 
+            VStack(alignment: .leading, spacing: 10) {
                 Button {
                     Task { await importFromHealth() }
                 } label: {
@@ -156,8 +164,11 @@ struct SettingsView: View {
                 Text("yrs")
                     .foregroundStyle(.secondary)
             }
+
         } header: {
             Text("Body Stats")
+        } footer: {
+            Text("Import your measurements from Apple Health or enter them manually. Height and body weight follow the selected weight unit system.")
         }
         .themeListRow()
     }

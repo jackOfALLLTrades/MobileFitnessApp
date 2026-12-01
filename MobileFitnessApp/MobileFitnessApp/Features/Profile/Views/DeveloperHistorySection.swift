@@ -12,11 +12,18 @@ import SwiftData
 struct DeveloperHistorySection: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.calendar) private var calendar
+    @AppStorage(AppPreferences.showOnboardingDemoKey)
+    private var showOnboardingDemo = false
     @State private var confirmingClear = false
     @State private var result: String?
 
     var body: some View {
         Section("Developer Tools") {
+            Button("Show Onboarding Screen") {
+                showOnboardingDemo = true
+            }
+            .themeListRow()
+
             Button("Populate Demo History") {
                 run {
                     let count = try history.populate(calendar: calendar)
