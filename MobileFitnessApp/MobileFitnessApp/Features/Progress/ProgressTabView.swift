@@ -11,11 +11,14 @@ struct ProgressTabView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("This Week") {
-                    ProgressStatsView()
-                }
                 Section("Exercise Progress") {
                     ExerciseProgressView()
+                }
+                Section("Muscles Worked This Week") {
+                    MusclesThisWeekView()
+                }
+                Section("This Week") {
+                    ProgressStatsView()
                 }
             }
             .themeBackground()

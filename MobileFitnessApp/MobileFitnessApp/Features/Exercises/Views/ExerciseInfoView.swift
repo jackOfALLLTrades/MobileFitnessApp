@@ -55,16 +55,21 @@ struct ExerciseInfoView: View {
 
     private func infoList(_ info: ExerciseInfo) -> some View {
         List {
-            if let url = info.imageURL {
-                Section {
-                    AsyncImage(url: url) { image in
-                        image.resizable().scaledToFit()
-                    } placeholder: {
-                        ProgressView()
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: 220)
-                }
-            }
+            Section {
+                            if let url = info.imageURL {
+                                AsyncImage(url: url) { image in
+                                    image.resizable().scaledToFit()
+                                } placeholder: {
+                                    ProgressView()
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: 220)
+                            } else {
+                                Image(systemName: "figure.strengthtraining.traditional")
+                                    .font(.system(size: 60))
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, minHeight: 120)
+                            }
+                        }
 
             if info.name.lowercased() != exerciseName.lowercased() {
                 Section {
