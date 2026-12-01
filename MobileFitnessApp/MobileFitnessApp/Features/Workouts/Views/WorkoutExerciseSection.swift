@@ -86,6 +86,15 @@ struct WorkoutExerciseSection: View {
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Exercise info")
 
+                Button {
+                    showingInfo = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .frame(width: 32, height: 32)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Exercise info")
+
                 Menu {
                     Button(action: onReorderExercises) {
                         Label(

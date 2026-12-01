@@ -8,7 +8,7 @@
 import Foundation
 
 enum BodyMuscle: String, CaseIterable {
-    
+
     case chest
     case shoulders
     case biceps
@@ -25,7 +25,7 @@ enum BodyMuscle: String, CaseIterable {
     case hamstrings
     case calves
     case soleus
-    
+
     var displayName: String {
         switch self {
         case .chest: return "Chest"
@@ -46,7 +46,7 @@ enum BodyMuscle: String, CaseIterable {
         case .soleus: return "Soleus"
         }
     }
-    
+
     var isFront: Bool {
         switch self {
         case .chest, .shoulders, .biceps, .brachialis, .serratus, .abs, .obliques, .quads:
@@ -55,7 +55,7 @@ enum BodyMuscle: String, CaseIterable {
             return false
         }
     }
-    
+
     var wgerID: Int {
         switch self {
         case .biceps: return 1
@@ -84,11 +84,11 @@ struct ExerciseMuscles {
 }
 
 enum ExerciseMuscleMap {
-    
+
     static func muscles(for exerciseName: String) -> ExerciseMuscles? {
         map[exerciseName]
     }
-    
+
     private static let map: [String: ExerciseMuscles] = [
         "Bench Press": ExerciseMuscles(primary: [.chest], secondary: [.shoulders, .triceps]),
         "Incline Bench Press": ExerciseMuscles(primary: [.chest], secondary: [.shoulders, .triceps]),

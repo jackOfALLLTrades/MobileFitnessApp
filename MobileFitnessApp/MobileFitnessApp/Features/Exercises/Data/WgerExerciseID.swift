@@ -8,7 +8,7 @@
 import Foundation
 
 enum WgerExerciseIDs {
-    
+
     static func id(for exerciseName: String) -> Int? {
         ids[exerciseName]
     }

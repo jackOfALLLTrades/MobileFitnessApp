@@ -80,7 +80,8 @@ struct ProgressStatsView: View {
         if totalSeconds < 60 {
             return "0m"
         }
-        return Duration.seconds(totalSeconds).formatted(.units(allowed: [.hours, .minutes], width: .narrow))
+        return Duration.seconds(Int64(totalSeconds))
+            .formatted(.units(allowed: [.hours, .minutes], width: .narrow))
     }
 
     private var setsThisWeek: Int {

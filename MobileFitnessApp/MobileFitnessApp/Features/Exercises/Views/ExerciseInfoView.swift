@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ExerciseInfoView: View {
-    
+
     @Environment(\.dismiss) private var dismiss
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
 

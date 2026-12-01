@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum ProgressMetric {
+enum ProgressMetric: Equatable {
     case weight
     case reps
     case seconds

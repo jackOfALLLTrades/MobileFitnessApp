@@ -13,12 +13,15 @@ struct ProgressTabView: View {
             List {
                 Section("Exercise Progress") {
                     ExerciseProgressView()
+                        .themeListRow()
                 }
                 Section("Muscles Worked This Week") {
                     MusclesThisWeekView()
+                        .themeListRow()
                 }
                 Section("This Week") {
                     ProgressStatsView()
+                        .themeListRow()
                 }
             }
             .themeBackground()

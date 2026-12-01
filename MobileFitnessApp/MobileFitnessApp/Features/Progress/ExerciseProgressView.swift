@@ -15,11 +15,13 @@ struct ExerciseProgressView: View {
         sort: \WorkoutSession.startDate
     )
     private var sessions: [WorkoutSession]
-    
+
     @Query private var exercises: [Exercise]
 
     @AppStorage(AppPreferences.weightUnitKey)
     private var weightUnit: WorkoutWeightUnit = .pounds
+    @AppStorage(AppPreferences.themeKey)
+    private var theme: BodiesTheme = .light
 
     @State private var selectedExercise = ""
 
@@ -44,28 +46,31 @@ struct ExerciseProgressView: View {
     private var unitLabel: String {
         metric.unitLabel(weightUnit: weightUnit)
     }
-    
+
     private var pickerSections: [ProgressPickerSection] {
-            var groups: [String: [String]] = [:]
+        var groups: [String: [String]] = [:]
 
-            for name in exerciseNames {
-                let group = muscleGroup(for: name)
-                groups[group, default: []].append(name)
-            }
-
-            var sections: [ProgressPickerSection] = []
-
-            for group in ExerciseBrowser.muscleGroupOrder {
-                if let names = groups[group] {
-                    sections.append(ProgressPickerSection(muscleGroup: group, names: names))
-                }
-            }
-
-            for group in groups.keys.sorted() where !ExerciseBrowser.muscleGroupOrder.contains(group) {
-                sections.append(ProgressPickerSection(muscleGroup: group, names: groups[group] ?? []))
-            }
-            return sections
+        for name in exerciseNames {
+            let group = muscleGroup(for: name)
+            groups[group, default: []].append(name)
         }
+
+        var sections: [ProgressPickerSection] = []
+
+        for group in ExerciseBrowser.muscleGroupOrder {
+            if let names = groups[group] {
+                sections.append(ProgressPickerSection(muscleGroup: group, names: names))
+            }
+        }
+
+        for group in groups.keys.sorted()
+        where !ExerciseBrowser.muscleGroupOrder.contains(group) {
+            sections.append(
+                ProgressPickerSection(muscleGroup: group, names: groups[group] ?? [])
+            )
+        }
+        return sections
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -74,18 +79,21 @@ struct ExerciseProgressView: View {
                     .foregroundStyle(.secondary)
             } else {
                 Picker("Exercise", selection: $selectedExercise) {
-                                    ForEach(pickerSections) { section in
-                                        Section(section.muscleGroup) {
-                                            ForEach(section.names, id: \.self) { name in
-                                                Text(name).tag(name)
-                                            }
-                                        }
-                                    }
-                                }
+                    ForEach(pickerSections) { section in
+                        Section(section.muscleGroup) {
+                            ForEach(section.names, id: \.self) { name in
+                                Text(name).tag(name)
+                            }
+                        }
+                    }
+                }
                 .pickerStyle(.menu)
 
                 if let personalRecord {
-                    Text("PR: \(formatted(personalRecord.value)) \(unitLabel) on \(personalRecord.date.formatted(.dateTime.month(.abbreviated).day()))")
+                    Text(
+                        "PR: \(formatted(personalRecord.value)) \(unitLabel) "
+                            + "on \(personalRecord.date.formatted(.dateTime.month(.abbreviated).day()))"
+                    )
                         .font(.headline)
                 }
 
@@ -94,13 +102,20 @@ struct ExerciseProgressView: View {
                         x: .value("Date", point.date),
                         y: .value(unitLabel, displayed(point.value))
                     )
+                    .foregroundStyle(theme.accent)
                     PointMark(
                         x: .value("Date", point.date),
                         y: .value(unitLabel, displayed(point.value))
                     )
+                    .foregroundStyle(theme.accent)
                 }
                 .chartYAxisLabel(unitLabel)
+                .chartPlotStyle { plotArea in
+                    plotArea.background(theme.surface)
+                }
                 .frame(height: 220)
+                .padding(8)
+                .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
             }
         }
         .padding(.vertical, 8)
@@ -125,20 +140,20 @@ struct ExerciseProgressView: View {
             selectedExercise = exerciseNames.first ?? ""
         }
     }
-    
+
     private func muscleGroup(for exerciseName: String) -> String {
-            for exercise in exercises where exercise.name == exerciseName {
-                if let group = exercise.muscleGroup, !group.isEmpty {
-                    for knownGroup in ExerciseBrowser.muscleGroupOrder {
-                        if knownGroup.caseInsensitiveCompare(group) == .orderedSame {
-                            return knownGroup
-                        }
+        for exercise in exercises where exercise.name == exerciseName {
+            if let group = exercise.muscleGroup, !group.isEmpty {
+                for knownGroup in ExerciseBrowser.muscleGroupOrder {
+                    if knownGroup.caseInsensitiveCompare(group) == .orderedSame {
+                        return knownGroup
                     }
-                    return group
                 }
+                return group
             }
-            return "Other"
         }
+        return "Other"
+    }
 }
 
 struct ProgressPickerSection: Identifiable {
@@ -146,16 +161,4 @@ struct ProgressPickerSection: Identifiable {
     let names: [String]
 
     var id: String { muscleGroup }
-}
-
-struct ExerciseProgressScreen: View {
-    var body: some View {
-        ScrollView {
-            ExerciseProgressView()
-                .padding(.horizontal)
-        }
-        .themeBackground()
-        .navigationTitle("Progress")
-        .themedBackButton()
-    }
 }
