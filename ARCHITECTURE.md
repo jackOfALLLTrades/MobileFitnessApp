@@ -128,10 +128,6 @@ Imports append completed history. A canonical single-workout CSV fingerprint ski
 - Extract a clear responsibility or shared behavior, rather than splitting solely to meet a line-count target. Keep SwiftUI expressions small enough for reliable type checking.
 - Preserve the seven-line Swift header and original authorship when moving files; use meaningful `// MARK: -` sections in larger files. See `AGENTS.md`.
 
-## Earlier alpha schema change
-
-An earlier cleanup renamed SwiftData entity `SessionExercise` to `WorkoutExercise` and the set relationship `sessionExercise` to `workoutExercise`. That earlier change supplied no migration. Older development installs may require a local data reset. The November 21 file organization cleanup introduces no further entity or stored-property renames and does not require a data reset.
-
 ## Verification
 
 In Xcode, export a workout, import it into an empty test install, then import it again to verify exact matches are skipped. Confirm dates, notes, weights in both display units, timed/bodyweight sets, and completion states.
