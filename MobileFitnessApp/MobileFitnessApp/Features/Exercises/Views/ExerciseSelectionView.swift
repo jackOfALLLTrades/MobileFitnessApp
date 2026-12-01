@@ -24,6 +24,7 @@ struct ExerciseSelectionView: View {
 
     @State private var selection: ExerciseSelectionViewModel
     @State private var showingAddExercise = false
+    @State private var infoExercise: Exercise?
 
     private let replacementTargetID: PersistentIdentifier?
     private let onReplace: ((Exercise) -> Void)?
@@ -123,6 +124,9 @@ struct ExerciseSelectionView: View {
         .sheet(isPresented: $showingAddExercise) {
             AddExerciseView()
         }
+        .sheet(item: $infoExercise) { exercise in
+            ExerciseInfoView(exerciseName: exercise.name)
+        }
         .task {
             ExerciseCatalog.seed(into: modelContext)
         }
@@ -131,28 +135,38 @@ struct ExerciseSelectionView: View {
     // MARK: - Exercise Rows
 
     private func exerciseRow(_ exercise: Exercise) -> some View {
-        Button {
-            if replacementTargetID != nil {
-                guard !isAlreadySelectedElsewhere(exercise) else {
-                    return
-                }
+        HStack {
+            Button {
+                if replacementTargetID != nil {
+                    guard !isAlreadySelectedElsewhere(exercise) else {
+                        return
+                    }
 
-                onReplace?(exercise)
-                dismiss()
-            } else {
-                selection.toggleExercise(exercise)
+                    onReplace?(exercise)
+                    dismiss()
+                } else {
+                    selection.toggleExercise(exercise)
+                }
+            } label: {
+                ExerciseSelectionRow(
+                    exercise: exercise,
+                    isSelected: replacementTargetID.map { exercise.persistentModelID == $0 }
+                        ?? selection.isSelected(exercise),
+                    showsMuscleGroup: selection.sortOption == .alphabetical
+                )
             }
-        } label: {
-            ExerciseSelectionRow(
-                exercise: exercise,
-                isSelected: replacementTargetID.map { exercise.persistentModelID == $0 }
-                    ?? selection.isSelected(exercise),
-                showsMuscleGroup: selection.sortOption == .alphabetical
-            )
+            .buttonStyle(.plain)
+            .disabled(isAlreadySelectedElsewhere(exercise))
+
+            Button {
+                infoExercise = exercise
+            } label: {
+                Image(systemName: "info.circle")
+                    .foregroundStyle(theme.accent)
+            }
+            .buttonStyle(.borderless)
         }
-        .buttonStyle(.plain)
         .themeListRow()
-        .disabled(isAlreadySelectedElsewhere(exercise))
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             if !exercise.isBuiltIn {
                 Button(role: .destructive) {
