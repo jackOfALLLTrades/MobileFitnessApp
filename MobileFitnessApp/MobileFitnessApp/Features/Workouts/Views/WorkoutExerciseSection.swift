@@ -76,6 +76,15 @@ struct WorkoutExerciseSection: View {
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Add exercise note")
+                
+                Button {
+                    showingInfo = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .frame(width: 32, height: 32)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Exercise info")
 
                 Button {
                     showingInfo = true
