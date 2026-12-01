@@ -2,9 +2,23 @@
 
 Newest planned work appears first. Completed items below preserve the earlier backlog.
 
+## Settings, progress, and visual polish — November 30, 2026
+
+- [ ] **Add a personal records area and PR history.** Give users a dedicated place to view their PRs and explore past records over time.
+- [x] **Import profile measurements from Apple Health.** Add HealthKit access for height, body weight, and age, with manual editing and locally saved values in Settings.
+- [x] **Reorganize Settings.** Put Appearance and Routines near the top, group Health import with Body Stats, and keep the existing workout and history preferences.
+- [x] **Keep the selected progress exercise across launches.** Start with a clear exercise prompt, remember the user's selection, and show that exercise's graph through its latest logged session.
+- [x] **Reset Home navigation after leaving its tab.** Return to the Home dashboard rather than reopening a nested last-workout summary.
+- [x] **Leave room to scroll above the minimized workout banner.** Apply the shared bottom margin to Settings, workout details, and the full workout-history list; preserve it on the workout summary.
+- [x] **Match workout banners to each theme while preserving the glass material.** Tint the material with the theme's neutral background rather than its accent color.
+- [x] **Reduce emphasis on Share Workout.** Use the summary surface color, primary text, and a theme-colored share icon.
+- [x] **Apply the selected theme to the opening barbell animation.**
+- [x] **Keep the original Dark theme after comparing alternate colors.** Remove the temporary accent and grayscale variants.
+
 ## Backup and swipe styling — November 21, 2026
 
-- [ ] **Refine swipe-to-delete appearance.** Make the revealed action fill its rectangular row area instead of using the native floating rounded button. Ensure delete/remove actions use destructive red consistently across themes. Defer custom swipe gestures until later.
+- [ ] **Refine swipe-to-delete appearance.** Make the revealed action fill its rectangular row area instead of using the native floating rounded button. Defer custom swipe gestures until later.
+- [x] **Use a consistent red tint for swipe-to-delete/remove actions across themes.**
 - [x] **Import/export completed workout history as CSV.** Add Settings backup actions for restoring lifts during testing. Preserve workout dates, exercise modes, all sets and completion states, stored weights in pounds, and notes. Validate before importing, append without replacing existing data, and skip exact matches. Device file-picker and SwiftData round-trip verification remains required.
 
 ## Phone testing backlog — November 21, 2026
@@ -22,7 +36,6 @@ Newest planned work appears first. Completed items below preserve the earlier ba
 - [x] **Add a workout summary and sharing.** Show duration, completed exercises and sets, total weighted volume, personal records, and primary-muscle distribution after finishing. Provide a share action for posting to other apps/social media.
 - [ ] **Add a muscle distribution body map.** Explore a front-and-back anatomy illustration that can highlight multiple muscle groups dynamically from the workout's completed exercises. Keep the current primary-muscle bar chart until a suitable reusable asset or renderable model is available.
 - [ ] **Unify optional hints and tips.** Give contextual guidance consistent theme styling and a persistent Settings toggle, including existing swipe-action hints.
-- [ ] **Refresh the Dark theme.** Replace the black/orange palette with a black, white, and gray palette; keep inputs, selection, and completion states legible.
 - [x] **Review structure and duplication before implementation.** Review recent teammate changes, the disabled Calendar tab and its duplicate implementation, shared set/input components, and ownership of view, view-model, and service logic.
 - [x] **Fix duplicate catalog entries and remove the unused Calendar screen.** Keep one definition per exercise with the correct logging mode, repair previously seeded duplicates while preserving routine links, and retain the styled Home calendar.
 

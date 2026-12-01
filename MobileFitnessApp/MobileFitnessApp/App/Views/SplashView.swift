@@ -12,27 +12,65 @@ struct SplashView: View {
     var onFinish: () -> Void
 
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
-    @State private var weightsOff = false
-    @State private var barUp = false
+    @State private var rightWeightsSlidOff = false
+    @State private var leftWeightsSlidOff = false
+    @State private var barTilt = 0.0
+    @State private var barFalling = false
 
     var body: some View {
         ZStack {
             theme.background
-                .opacity(barUp ? 0 : 1)
+                .opacity(barFalling ? 0 : 1)
                 .ignoresSafeArea()
 
             barbell
-                .offset(y: barUp ? -900 : 0)
+                .rotationEffect(.degrees(barTilt))
+                .offset(y: barFalling ? 900 : 0)
         }
         .task {
-            try? await Task.sleep(for: .seconds(0.6))
-            withAnimation(.easeIn(duration: 0.5)) { weightsOff = true }
+            rightWeightsSlidOff = false
+            leftWeightsSlidOff = false
+            barTilt = 0
+            barFalling = false
 
-            try? await Task.sleep(for: .seconds(0.7))
-            withAnimation(.easeIn(duration: 0.6)) { barUp = true }
+            do {
+                try await Task.sleep(for: .seconds(0.25))
+                withAnimation(.spring(response: 0.48, dampingFraction: 0.55)) {
+                    barTilt = 35
+                }
 
-            try? await Task.sleep(for: .seconds(0.6))
-            onFinish()
+                try await Task.sleep(for: .seconds(0.32))
+                withAnimation(.spring(response: 0.52, dampingFraction: 0.62)) {
+                    rightWeightsSlidOff = true
+                }
+
+                try await Task.sleep(for: .seconds(0.55))
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.53)) {
+                    barTilt = -35
+                }
+
+                try await Task.sleep(for: .seconds(0.3))
+                withAnimation(.spring(response: 0.52, dampingFraction: 0.62)) {
+                    leftWeightsSlidOff = true
+                }
+
+                try await Task.sleep(for: .seconds(0.58))
+                withAnimation(.spring(response: 0.62, dampingFraction: 0.72)) {
+                    barTilt = 0
+                }
+
+                try await Task.sleep(for: .seconds(0.58))
+                withAnimation(.easeIn(duration: 0.48)) {
+                    barFalling = true
+                }
+
+                try await Task.sleep(for: .seconds(0.48))
+                onFinish()
+            } catch is CancellationError {
+                return
+            } catch {
+                return
+            }
         }
     }
 
@@ -57,11 +95,13 @@ struct SplashView: View {
         x: CGFloat,
         side: CGFloat
     ) -> some View {
-        RoundedRectangle(cornerRadius: 3)
+        let hasSlidOff = side > 0 ? rightWeightsSlidOff : leftWeightsSlidOff
+
+        return RoundedRectangle(cornerRadius: 3)
             .fill(theme.accent)
             .frame(width: width, height: height)
-            .offset(x: side * (x + (weightsOff ? 160 : 0)))
-            .opacity(weightsOff ? 0 : 1)
+            .offset(x: side * (x + (hasSlidOff ? 190 : 0)), y: hasSlidOff ? 12 : 0)
+            .opacity(hasSlidOff ? 0 : 1)
     }
 }
 
