@@ -71,6 +71,7 @@ struct ExerciseSelectionView: View {
                     Text("Custom exercises can be deleted by swiping left.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .themeListRow()
                 }
             }
         }

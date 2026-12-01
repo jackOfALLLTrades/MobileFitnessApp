@@ -53,16 +53,6 @@ struct SettingsView: View {
             }
             .themeListRow()
 
-            Section {
-                Toggle("Save Routine Set Counts", isOn: $autoSaveRoutineSets)
-                    .tint(theme.accent)
-            } header: {
-                Text("Routines")
-            } footer: {
-                Text("When finishing a workout with the same exercises, automatically save its number of sets to the routine. Exercise changes still ask for confirmation.")
-            }
-            .themeListRow()
-
             bodyStatsSection
 
             Section("Workout Logging") {
@@ -76,7 +66,17 @@ struct SettingsView: View {
             }
             .themeListRow()
 
-            Section("History") {
+            Section {
+                Toggle("Save Routine Set Counts", isOn: $autoSaveRoutineSets)
+                    .tint(theme.accent)
+            } header: {
+                Text("Routines")
+            } footer: {
+                Text("When finishing a workout with the same exercises, automatically save its number of sets to the routine. Exercise changes still ask for confirmation.")
+            }
+            .themeListRow()
+
+            Section {
                 Picker("Recent Workouts", selection: $historyPreviewCount) {
                     ForEach(AppPreferences.historyPreviewCounts, id: \.self) { count in
                         Text("\(count)").tag(count)
@@ -84,6 +84,10 @@ struct SettingsView: View {
                 }
                 .tint(theme.accent)
                 .id(theme)
+            } header: {
+                Text("History")
+            } footer: {
+                Text("Sets how many recent workouts appear on the History tab before the View All Workouts link.")
             }
             .themeListRow()
 
