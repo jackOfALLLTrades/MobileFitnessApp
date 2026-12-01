@@ -420,6 +420,7 @@ private struct ActiveWorkoutContent: View {
     // MARK: - Workout Actions
 
     private func minimizeWorkout() {
+        workoutEditor.flushPendingChanges()
         workoutSessionManager.minimizeSession()
         dismiss()
     }
@@ -431,6 +432,7 @@ private struct ActiveWorkoutContent: View {
 
     private func finishWorkout(updateRoutine: Bool = false) {
         do {
+            workoutEditor.flushPendingChanges()
             try workoutSessionManager.finishWorkout(
                 session,
                 in: modelContext,
@@ -446,6 +448,7 @@ private struct ActiveWorkoutContent: View {
     private func discardWorkout() {
         do {
             try workoutSessionManager.discardWorkout(session, in: modelContext)
+            workoutEditor.cancelPendingSave()
             dismiss()
         } catch {
             print("Failed to discard workout: \(error)")

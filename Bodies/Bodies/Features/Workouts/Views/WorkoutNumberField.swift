@@ -47,6 +47,8 @@ private struct SystemWorkoutNumberField: UIViewRepresentable {
         field.font = .preferredFont(forTextStyle: .body)
         field.adjustsFontForContentSizeCategory = true
         field.textColor = .label
+        field.tintColor = .label
+        field.accessibilityLabel = keyboard == .decimalPad ? "Weight" : "Reps or seconds"
         field.delegate = context.coordinator
         field.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -57,8 +59,6 @@ private struct SystemWorkoutNumberField: UIViewRepresentable {
     func updateUIView(_ field: UITextField, context: Context) {
         context.coordinator.text = $text
         if field.text != text { field.text = text }
-        field.tintColor = .label
-        field.accessibilityLabel = keyboard == .decimalPad ? "Weight" : "Reps or seconds"
     }
 
     final class Coordinator: NSObject, UITextFieldDelegate {

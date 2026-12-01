@@ -9,38 +9,26 @@ import Foundation
 
 /// Resolves previous set values from the latest matching completed workout.
 struct PreviousPerformanceLookup {
-    func previousPerformance(
+    func previousPerformances(
         for exercise: WorkoutExercise,
-        setOrder: Int,
+        setOrders: [Int],
         before session: WorkoutSession,
         in workoutSessions: [WorkoutSession],
         weightUnit: WorkoutWeightUnit = .pounds
-    ) -> String {
-
-        guard let previousExercise = latestExercise(for: exercise, before: session, in: workoutSessions),
-              let previousSet = previousExercise.sets.sorted(by: { $0.order < $1.order })
-                .first(where: { $0.order == setOrder && $0.isCompleted }) else {
-            return "—"
+    ) -> [Int: String] {
+        guard let previousExercise = latestExercise(for: exercise, before: session, in: workoutSessions) else {
+            return Dictionary(uniqueKeysWithValues: setOrders.map { ($0, "—") })
         }
 
-        if !exercise.loggingMode.showsWeight {
-            guard let count = previousSet.reps else { return "—" }
-            return exercise.loggingMode == .timed ? "\(count) sec" : "\(count) reps"
-        }
+        let previousSets = Dictionary(
+            grouping: previousExercise.sets.sorted { $0.order < $1.order },
+            by: \.order
+        )
 
-        let weight = previousSet.weight.map {
-            WorkoutWeightFormatter.string(from: $0, unit: weightUnit)
-        } ?? "—"
-
-        let reps = previousSet.reps.map {
-            String($0)
-        } ?? "—"
-
-        if previousSet.weight == nil && previousSet.reps == nil {
-            return "—"
-        }
-
-        return "\(weight) × \(reps)"
+        return Dictionary(uniqueKeysWithValues: setOrders.map { order in
+            let previousSet = previousSets[order]?.first(where: \.isCompleted)
+            return (order, formatted(previousSet, for: exercise, unit: weightUnit))
+        })
     }
 
     func previousNotes(
@@ -83,5 +71,26 @@ struct PreviousPerformanceLookup {
         }
 
         return nil
+    }
+
+    private func formatted(
+        _ previousSet: WorkoutSet?,
+        for exercise: WorkoutExercise,
+        unit: WorkoutWeightUnit
+    ) -> String {
+        guard let previousSet else { return "—" }
+
+        if !exercise.loggingMode.showsWeight {
+            guard let count = previousSet.reps else { return "—" }
+            return exercise.loggingMode == .timed ? "\(count) sec" : "\(count) reps"
+        }
+
+        let weight = previousSet.weight.map {
+            WorkoutWeightFormatter.string(from: $0, unit: unit)
+        } ?? "—"
+        let reps = previousSet.reps.map(String.init) ?? "—"
+
+        guard previousSet.weight != nil || previousSet.reps != nil else { return "—" }
+        return "\(weight) × \(reps)"
     }
 }

@@ -15,10 +15,11 @@ import SwiftData
 final class ActiveWorkoutViewModel {
     // MARK: - Draft State and Dependencies
     
-    // Keep partially typed values (such as "17.") intact while the numeric model is saved.
+    // Keep partially typed values (such as "17.") intact while numeric changes wait to save.
     private var weightDrafts: [PersistentIdentifier: (text: String, unit: WorkoutWeightUnit)] = [:]
     private var repsDrafts: [PersistentIdentifier: String] = [:]
     private var announcedPersonalRecords: [String: Double] = [:]
+    private var pendingSaveTask: Task<Void, Never>?
     
     private let modelContext: ModelContext
     
@@ -160,7 +161,7 @@ final class ActiveWorkoutViewModel {
         }
 
         workoutSet.isPersonalRecord = workoutSet.isCompleted && !newAchievements.isEmpty
-        saveChanges()
+        scheduleSaveChanges()
         return newAchievements
     }
     
@@ -178,11 +179,43 @@ final class ActiveWorkoutViewModel {
     // MARK: - Persistence
     
     private func saveChanges() {
+        pendingSaveTask?.cancel()
+        pendingSaveTask = nil
+        persistChanges()
+    }
+
+    private func scheduleSaveChanges() {
+        pendingSaveTask?.cancel()
+        pendingSaveTask = Task { [weak self] in
+            do {
+                try await Task.sleep(for: .milliseconds(500))
+            } catch {
+                return
+            }
+
+            guard !Task.isCancelled, let self else { return }
+            self.pendingSaveTask = nil
+            self.persistChanges()
+        }
+    }
+
+    private func persistChanges() {
         do {
             try modelContext.save()
         } catch {
             print("Failed to save workout: \(error)")
         }
+    }
+
+    /// Saves text edits before the active screen is minimized or finished.
+    func flushPendingChanges() {
+        saveChanges()
+    }
+
+    /// Cancels a queued edit save when discarding deletes the whole session.
+    func cancelPendingSave() {
+        pendingSaveTask?.cancel()
+        pendingSaveTask = nil
     }
     
     // MARK: - Input Bindings
@@ -208,7 +241,7 @@ final class ActiveWorkoutViewModel {
                 guard let index = notes.firstIndex(where: { $0.id == id }) else { return }
                 notes[index].text = value
                 exercise.noteEntries = notes
-                self.saveChanges()
+                self.scheduleSaveChanges()
             }
         )
     }
@@ -241,7 +274,7 @@ final class ActiveWorkoutViewModel {
                     workoutSet.weight = unit.storedPounds(from: value)
                 }
                 self.uncheckIfEmptied(workoutSet)
-                self.saveChanges()
+                self.scheduleSaveChanges()
             }
         )
     }
@@ -261,7 +294,7 @@ final class ActiveWorkoutViewModel {
                 self.repsDrafts[id] = newValue
                 workoutSet.reps = Int(newValue)
                 self.uncheckIfEmptied(workoutSet)
-                self.saveChanges()
+                self.scheduleSaveChanges()
             }
         )
     }

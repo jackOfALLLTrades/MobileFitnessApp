@@ -90,7 +90,7 @@ struct WorkoutSetRow: View {
                     confettiBurstID = burstID
                     Task { @MainActor in
                         do {
-                            try await Task.sleep(for: .seconds(1.1))
+                            try await Task.sleep(for: .milliseconds(750))
                         } catch {
                             return
                         }

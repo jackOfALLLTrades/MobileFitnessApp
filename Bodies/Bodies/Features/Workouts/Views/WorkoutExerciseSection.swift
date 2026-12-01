@@ -23,7 +23,7 @@ struct WorkoutExerciseSection: View {
     @GestureState private var quickReorderGestureActive = false
     @State private var showingInfo = false
 
-    let previousPerformance: (Int) -> String
+    let previousPerformances: [Int: String]
 
     let weightBinding: (WorkoutSet) -> Binding<String>
     let repsBinding: (WorkoutSet) -> Binding<String>
@@ -194,9 +194,7 @@ struct WorkoutExerciseSection: View {
                 WorkoutSetRow(
                     workoutSet: workoutSet,
                     loggingMode: exercise.loggingMode,
-                    previousPerformance: previousPerformance(
-                        workoutSet.order
-                    ),
+                    previousPerformance: previousPerformances[workoutSet.order] ?? "—",
                     weightText: weightBinding(workoutSet),
                     repsText: repsBinding(workoutSet),
                     onToggleCompleted: {

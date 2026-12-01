@@ -64,15 +64,13 @@ struct ActiveWorkoutList: View {
             noteBinding: { editor.noteBinding(for: $0, in: exercise) },
             onAddNote: { text in editor.addNote(to: exercise, text: text) },
             onRemoveNote: { editor.removeNote($0, from: exercise) },
-            previousPerformance: { setOrder in
-                PreviousPerformanceLookup().previousPerformance(
-                    for: exercise,
-                    setOrder: setOrder,
-                    before: session,
-                    in: workoutSessions,
-                    weightUnit: weightUnit
-                )
-            },
+            previousPerformances: PreviousPerformanceLookup().previousPerformances(
+                for: exercise,
+                setOrders: exercise.sets.map(\.order),
+                before: session,
+                in: workoutSessions,
+                weightUnit: weightUnit
+            ),
             weightBinding: { workoutSet in
                 editor.weightBinding(for: workoutSet, unit: weightUnit)
             },
