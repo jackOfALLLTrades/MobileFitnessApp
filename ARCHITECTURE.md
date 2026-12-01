@@ -1,61 +1,132 @@
-# App architecture
+# Bodies architecture
 
-## Core concepts
+## Core concepts and data flow
 
-- **Exercise** is a lift in the exercise library. It contains its name, muscle group, and whether it is built in.
-- **Routine** is a reusable workout blueprint.
-- **RoutineExercise** places an Exercise in a Routine, with an order and planned set count. A lift can appear in different routines with different plans.
-- **WorkoutSession** records one actual workout. Active and completed workouts use this same model.
-- **WorkoutExercise** records an exercise within a workout, with its own name, order, and logged sets.
-- **WorkoutSet** records weight, reps, order, and completion for one set.
+- **Exercise** is a library movement with a name, muscle group, logging mode, and built-in status.
+- **Routine** is a reusable workout blueprint. **RoutineExercise** links a library exercise to a routine with an order and planned set count.
+- **WorkoutSession** records an actual workout, active or completed. It retains its source routine and starting exercise names for routine synchronization.
+- **WorkoutExercise** snapshots an exercise name and logging mode for that session. It owns notes and logged **WorkoutSets**.
+- **WorkoutSet** stores order, weight, reps (or seconds for timed exercises), and completion.
 
-## Data flow
+Starting a routine creates session snapshots and the planned sets. Editing a routine does not rewrite existing workouts. Finishing marks a session completed and sets its end date; discarding deletes the session and its dependent workout records. Minimizing affects presentation only. The latest unfinished workout can be restored on launch.
 
-A user selects a Routine to start a WorkoutSession. Each RoutineExercise becomes a WorkoutExercise, and its planned set count determines the initial WorkoutSets. The workout stores the exercise name as a snapshot rather than linking to the library Exercise. Editing the routine does not rewrite an existing workout.
+Weights are stored in pounds. `WorkoutWeightUnit` converts at input and display boundaries; `WorkoutWeightFormatter` formats the result. Stored SwiftData entity names and preference key strings are unchanged by the November 21 organization cleanup.
 
-Logging updates WorkoutSets in the session. Finishing sets the session's end date and completion flag; discarding deletes it. Minimizing changes presentation, not completion. On launch, the session manager can restore the latest unfinished session.
+## Folder map
 
-## Finding files
-
-All paths below are relative to `MobileFitnessApp/MobileFitnessApp`.
+Paths below are relative to `MobileFitnessApp/MobileFitnessApp`.
 
 | Folder | Responsibility |
 | --- | --- |
-| `App` | App entry point, model registration, tabs, and workout presentation |
-| `Features/Dashboard` | Home dashboard content |
-| `Features/Exercises` | Library model, seeded catalog, browsing, selection, and custom exercise creation |
-| `Features/Routines` | Blueprint models, list, and editor |
-| `Features/Workouts` | Workout records, active workout UI, editing state, and history lookup |
-| `Shared/Views` | Components used across features, including reordering and set-column layout |
+| `App` | Entry point, SwiftData container, app-wide tabs, workout presentation |
+| `App/Views` | Launch presentation, including the splash animation |
+| `Features/Dashboard/Views` | Home screen and monthly workout calendar |
+| `Features/Exercises` | Library models, built-in catalog, browsing, selection, and custom exercise creation |
+| `Features/Routines` | Blueprint models, routine list, editor views, and draft editing state |
+| `Features/Workouts/Models` | Session records, exercise snapshots, sets, and weight units |
+| `Features/Workouts/Views` | Active workout UI, keyboard bridges, banners, and reorder overlay |
+| `Features/Workouts/ViewModels` | Workout input/editing state and independent reorder interaction state |
+| `Features/Workouts/Services` | Session persistence, routine synchronization, previous-performance lookup, and formatting |
+| `Features/History/Models` | Portable workout backup snapshots, independent of SwiftData |
+| `Features/History/Services` | Versioned CSV encoding/validation and isolated history import/export |
+| `Features/History/Views` | Full history, workout detail, shared history rows, and deletion dialogs |
+| `Features/History/ViewModels` | Shared confirmed-deletion state and action |
+| `Features/Profile/Views` | Profile, annual calendar, Settings, theme picker, and developer controls |
+| `Features/Profile/Services` | Debug-only demo history operations |
+| `Shared/Preferences` | Persistent preference keys and defaults |
+| `Shared/Theming` | Theme palettes and view modifiers |
+| `Shared/Views` | Components and environment values used by multiple features |
 
-## Current ownership
+`WorkoutSessionManager` remains at the Workouts feature root: it coordinates that feature's app-wide lifecycle rather than representing a particular screen or database record.
 
-- Views own layout, navigation, sheets, and confirmation dialogs. SwiftData queries in views provide live collections.
-- ActiveWorkoutView obtains the environment's model context and creates content with a persistent ActiveWorkoutViewModel. The view model owns weight/reps drafts, input parsing, workout mutations, and saving. It currently exposes SwiftUI bindings, so it intentionally depends on SwiftUI.
-- WorkoutSessionManager coordinates lifecycle actions and owns the app-wide active-session reference and minimized state. It delegates persistence to WorkoutSessionService and updates app state only after saving succeeds. Its state is read-only to callers.
-- WorkoutSessionService creates sessions from routine snapshots, finishes and discards sessions, and fetches the latest unfinished session. It owns these database operations without depending on views or presentation state. ActiveWorkoutViewModel continues to own in-session logging and edits.
-- PreviousPerformanceLookup reads supplied history and formats previous values. It does not fetch or save data. It uses the latest earlier completed workout containing a matching exercise name; a missing set in that workout displays a dash.
-- RoutineEditorViewModel owns the routine name, selected exercises, planned set rows, validation, and saving. RoutineEditorView owns presentation and dismisses only after a successful save. RoutineListView asks WorkoutSessionManager to start workouts from routines.
-- HomeView and ActiveWorkoutView use the same manager/service discard path. Views retain confirmation dialogs and dismiss only after successful lifecycle operations.
+## Screen ownership
 
-- ExerciseSelectionViewModel owns uncommitted picker selection, search/sort preferences, and duplicate replacement checks. ExerciseSelectionView owns committing selection, navigation, and library deletion. ExerciseBrowser shares filtering between the library and picker and groups picker results.
-- MinimizedWorkoutBanner owns banner layout; HomeView supplies reopen/discard actions. WorkoutDurationFormatter supplies the same elapsed-time text to the banner and workout header.
+### App and dashboard
 
-## Naming conventions
+`MobileFitnessAppApp` registers the model container, creates the session manager, applies appearance, and presents the splash over `AppRootView`. `AppRootView` owns the Home, Workout, and Profile tabs, minimized workout banners, and full-screen active workout presentation. `DashboardView` owns the Home navigation stack and displays `WorkoutCalendarView`.
 
-- Domain models use nouns: Exercise, Routine, WorkoutSession, WorkoutExercise, WorkoutSet.
-- Use **routine** for a blueprint and **workout/session** for an actual attempt.
-- Screens and visual components end in `View` or use a clear visual role such as `Row`, `Section`, or `Layout`.
-- Editors that support both creation and updates use `Editor`, not `Create`.
-- View models own screen editing state and actions. Small helpers describe their specific job, such as PreviousPerformanceLookup.
-- Use the existing Swift comment header, with imports/code starting on line 8 (see AGENTS.md).
-- Match a file's name to its primary type. Keep feature-specific components with their feature; move components to Shared only when multiple features use them.
-- Extract code when it establishes a clear responsibility or removes duplication. File length alone is not a reason to add another layer.
+`TabScrollMarginEnvironment` defines the shared bottom-scroll-margin environment value. The app root supplies it to tab content so lists can accommodate a minimized workout banner.
 
-## Alpha storage change
+### Profile and history
 
-This cleanup renames the SwiftData entity SessionExercise to WorkoutExercise and the WorkoutSet relationship sessionExercise to workoutExercise. No migration from the previous alpha schema is provided. Existing development installs may need their local app data reset (for example, by deleting and reinstalling the simulator app). This deletes local routines and workouts; the built-in exercise catalog is seeded again by the existing catalog flow.
+`ProfileView` owns its navigation stack, annual activity calendar, recent-workout preview, Settings link, and link to full history. Its query fetches up to the maximum preview count plus one so it can determine whether to show the full-history link.
+
+`WorkoutHistoryView` owns the full completed-workout list. It is pushed within the existing navigation stack. It no longer doubles as the Profile screen.
+
+Both screens use `WorkoutHistoryRows` for links, empty state, and swipe actions, plus `WorkoutDeletionModifier` for confirmation and error presentation. Each screen has its own `WorkoutHistoryViewModel`, which holds the selected workout and performs confirmed deletion through the session service. `WorkoutDetailView` presents checked sets and saved notes for a completed workout.
+
+### Active workout
+
+- `ActiveWorkoutView` obtains the model context and constructs a private content view with a persistent editor.
+- The content view coordinates sheets, confirmations, lifecycle actions, scroll restoration, and integration with the reorder overlay.
+- `ActiveWorkoutList` composes metrics, exercise sections, previous-performance display, and bottom actions. It sends navigation requests back to the screen and editing actions to the editor.
+- `ActiveWorkoutViewModel` owns weight/reps drafts, parsing, notes, exercise/set mutations, and saving. SwiftUI bindings intentionally make it a presentation-layer type.
+- `WorkoutExerciseSection` displays an exercise's header, notes, sets, and actions. Its long-press gesture reports drag locations while retaining the initiating touch.
+- `WorkoutSetRow` owns completion feedback and set-column composition. `WorkoutNumberField` owns numeric field styling and its private UIKit bridge, including select-all-on-focus behavior. `WorkoutKeyboardDismissal` observes background taps without consuming control actions.
+- `WorkoutMetricsHeader` is the scrolling duration/exercise-count header.
+- `ActiveWorkoutNavigation` preserves native toolbar controls and a constant navigation-bar layout. It overlays `ActiveWorkoutBanner` when scrolled; this is distinct from `MinimizedWorkoutBanner`, which reopens a minimized session from the tabs.
+
+### Reordering
+
+`WorkoutReorderViewModel` owns only the draft exercise order and interaction state: pointer position, held-row offset, slot matching, edge scrolling, settling, and haptic events. It does not save or change workout models.
+
+`WorkoutReorderOverlay` renders a compact canvas over the intact workout list. The floating exercise follows the finger; neighboring rows animate into slots. Its background covers safe areas. The original header retains the gesture because the overlay does not intercept touches.
+
+On release, the screen sends the final draft order to `ActiveWorkoutViewModel`, restores the moved exercise's viewport anchor underneath the overlay, then fades the overlay away. The existing `ReorderExercisesView` sheet remains available from exercise menus and is shared with the routine editor.
+
+## Editing and persistence
+
+`WorkoutSessionManager` owns the active-session reference and minimized state. It delegates creation, finish, deletion, and restoration to `WorkoutSessionService`, updating app state only after successful persistence. The manager's `discardWorkout` action uses the service's neutral `deleteSession` operation; completed history deletion uses that same operation.
+
+When finishing a workout:
+
+- If exercise names match both the session's starting lineup and the current source routine, the enabled-by-default **Save Routine Set Counts** preference updates planned set counts without an additional routine-update prompt. Routine order is preserved.
+- Added, removed, or replaced exercises retain the existing **Update Routine** / **Finish Without Updating** choice when the service can resolve the final lineup.
+- Explicit routine updates apply the final order and set counts to retained and new links.
+- Missing/deleted source routines are skipped. Discarding never synchronizes routine changes.
+
+`RoutineEditorViewModel` owns an uncommitted name, selection, and planned-set rows. `RoutineEditorView` owns navigation and dismisses only after saving succeeds. `RoutineListView` starts sessions through the manager.
+
+`ExerciseSelectionViewModel` owns draft selection and search/sort preferences. `ExerciseSelectionView` owns picker presentation, committing selection, and library deletion. `ExerciseBrowser` shares search and grouping logic. Related small browsing types stay in that helper's file.
+
+`PreviousPerformanceLookup` reads supplied history without fetching or saving. It uses the latest earlier completed session containing the exercise; a missing or unchecked set at the requested order displays a dash. Notes are looked up separately.
+
+## Preferences, themes, and developer tools
+
+`AppPreferences` owns stable storage keys and history-preview defaults; it is independent of `SettingsView`. Settings remains under Profile because that feature presents it, although active workouts can also open it.
+
+`BodiesTheme` defines palettes and color schemes. `ThemeModifiers` applies themed backgrounds, rows, and back buttons. These are shared presentation helpers, not workout business logic.
+
+`DeveloperHistorySection` contains debug controls and confirmation UI. `DeveloperWorkoutHistory` contains demo generation, clearing, and persistence. Both are compiled only in DEBUG builds.
+
+## Workout history backup
+
+Settings embeds `WorkoutHistoryTransferSection`, which uses the system file exporter/importer for UTF-8 CSV files. `WorkoutHistoryTransferService` fetches completed sessions, maps them to `ArchivedWorkout` snapshots, and imports with a separate model context and a single save. Validation finishes before insertion; failed saves roll back only the import context. The active session, routines, and library are not changed.
+
+`WorkoutHistoryCSV` owns the version-1 schema and quoting rules. Each set is a row with repeated workout/exercise metadata. Empty sessions and exercises also have rows. Dates use UTC ISO 8601 with fractional seconds; weights are pounds, independent of display units; notes are a JSON string array inside an escaped CSV field. Reps-only and timed logging modes, unchecked sets, and empty values are retained.
+
+Imports append completed history. A canonical single-workout CSV fingerprint skips exact content matches in existing history and within the file. Changed workouts are imported as additional records; imports do not overwrite existing records. Restored sessions do not link to source routines. The importer accepts Bodies exports, not arbitrary CSV layouts from other apps. Save an export outside the app's container before deleting/reinstalling Bodies. Existing deleted workouts cannot be reconstructed by this feature.
+
+## Naming and extraction conventions
+
+- Domain records use nouns: `Exercise`, `Routine`, `WorkoutSession`, `WorkoutExercise`, `WorkoutSet`.
+- Use **routine** for a blueprint and **workout/session** for an attempt.
+- Screens end in `View`; components can use a meaningful role such as `Row`, `Section`, `Header`, `Banner`, `Overlay`, or `Layout`.
+- Editors supporting both creation and updates use `Editor`, not `Create`.
+- View models own editing or interaction state; services own persistence or a clearly scoped lookup/formatting responsibility. Navigation and dialogs stay in the presentation layer.
+- Keep feature components in their feature. Use Shared for app-wide concerns or code used across features.
+- Match filenames to their primary type. Small, tightly related supporting types and private UIKit coordinators can remain together.
+- Extract a clear responsibility or shared behavior, rather than splitting solely to meet a line-count target. Keep SwiftUI expressions small enough for reliable type checking.
+- Preserve the seven-line Swift header and original authorship when moving files; use meaningful `// MARK: -` sections in larger files. See `AGENTS.md`.
+
+## Earlier alpha schema change
+
+An earlier cleanup renamed SwiftData entity `SessionExercise` to `WorkoutExercise` and the set relationship `sessionExercise` to `workoutExercise`. That earlier change supplied no migration. Older development installs may require a local data reset. The November 21 file organization cleanup introduces no further entity or stored-property renames and does not require a data reset.
 
 ## Verification
 
-Use Xcode to build and run the iOS app. Check routine creation/editing, starting a workout with the planned set counts, set input and completion, exercise replacement/reordering/deletion, minimize/reopen, finish/discard, and unfinished-workout restoration after relaunch. Swift syntax checks alone do not verify types, SwiftData schema loading, or runtime behavior.
+Run `Scripts/test-workout-history-csv.sh` for standalone CSV round-trip and malformed-input checks. In Xcode, export a workout, import it into an empty test install, then import it again to verify exact matches are skipped. Confirm dates, notes, weights in both display units, timed/bodyweight sets, and completion states.
+
+Build and run in Xcode with an iOS 26 destination. Syntax parsing alone does not verify SwiftUI types, SwiftData schema loading, navigation, or gestures.
+
+Check Profile preview counts, full history navigation, calendar-to-detail links, deletion confirmation/cancel, and theme changes. Check routine creation/editing, starting with planned set counts, numeric entry and completion feedback, notes, replacement/deletion, both reorder paths, minimize/reopen, finish/discard, and restoration after relaunch. Test automatic set-count synchronization both enabled and disabled. On a phone, verify grab, slot-change, release, and set-completion haptics.

@@ -5,7 +5,6 @@
 //  Created by Ryan Domathoti on 11/9/26.
 //
 
-
 import SwiftUI
 
 struct SplashView: View {

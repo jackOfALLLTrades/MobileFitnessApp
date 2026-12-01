@@ -95,14 +95,8 @@ enum ExerciseCatalog {
         ExerciseDefinition(name: "Banded Lateral Walk", muscleGroup: "Legs"),
 
         // Core
-        ExerciseDefinition(name: "Plank", muscleGroup: "Core"),
-        ExerciseDefinition(name: "Crunch", muscleGroup: "Core"),
-        ExerciseDefinition(name: "Hanging Leg Raise", muscleGroup: "Core"),
         ExerciseDefinition(name: "Russian Twist", muscleGroup: "Core"),
-        ExerciseDefinition(name: "Dead Bug", muscleGroup: "Core"),
-        ExerciseDefinition(name: "Side Plank", muscleGroup: "Core"),
-
-
+        ExerciseDefinition(name: "Side Plank", muscleGroup: "Core", loggingMode: .timed),
         ExerciseDefinition(name: "Plank", muscleGroup: "Core", loggingMode: .timed),
         ExerciseDefinition(name: "Crunch", muscleGroup: "Core", loggingMode: .bodyweight),
         ExerciseDefinition(name: "Weighted Crunch", muscleGroup: "Core"),
@@ -123,7 +117,7 @@ enum ExerciseCatalog {
 
     static func seed(into context: ModelContext) {
         do {
-            let existingExercises = try context.fetch(
+            var existingExercises = try context.fetch(
                 FetchDescriptor<Exercise>()
             )
 
@@ -132,16 +126,24 @@ enum ExerciseCatalog {
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                     .lowercased()
 
-                if let existingExercise = existingExercises.first(where: {
+                let matches = existingExercises.filter {
                     $0.name.trimmingCharacters(in: .whitespacesAndNewlines)
                         .lowercased() == normalizedName
-                }) {
-                    // Recognize an existing matching exercise as built-in.
+                }
+
+                if let existingExercise = matches.first {
                     existingExercise.isBuiltIn = true
                     existingExercise.muscleGroup = definition.muscleGroup
                     existingExercise.loggingMode = definition.loggingMode
+
+                    // Repair earlier duplicate seeds without cascading away routine entries.
+                    for duplicate in matches.dropFirst() {
+                        for usage in Array(duplicate.routineUsages) {
+                            usage.exercise = existingExercise
+                        }
+                        context.delete(duplicate)
+                    }
                 } else {
-                    // Insert the built-in exercise if it doesn't exist.
                     let exercise = Exercise(
                         name: definition.name,
                         muscleGroup: definition.muscleGroup,
@@ -150,6 +152,7 @@ enum ExerciseCatalog {
                     )
 
                     context.insert(exercise)
+                    existingExercises.append(exercise)
                 }
             }
 

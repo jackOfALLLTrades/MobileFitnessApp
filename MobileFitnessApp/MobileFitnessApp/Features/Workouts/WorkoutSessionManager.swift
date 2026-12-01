@@ -15,10 +15,11 @@ final class WorkoutSessionManager: ObservableObject {
 
     @Published private(set) var activeSession: WorkoutSession?
     @Published private(set) var isMinimized = false
+    @Published private(set) var summarySession: WorkoutSession?
 
     // Update app state only after the corresponding persistence operation succeeds.
     func startWorkout(from routine: Routine, in modelContext: ModelContext) throws {
-        guard activeSession == nil else { return }
+        guard activeSession == nil, summarySession == nil else { return }
         let session = try WorkoutSessionService(modelContext: modelContext)
             .createSession(from: routine)
         activeSession = session
@@ -28,14 +29,24 @@ final class WorkoutSessionManager: ObservableObject {
     func finishWorkout(
         _ session: WorkoutSession,
         in modelContext: ModelContext,
-        updateRoutine: Bool = false
+        updateRoutine: Bool = false,
+        autoSaveRoutineSets: Bool = true
     ) throws {
-        try WorkoutSessionService(modelContext: modelContext).finishSession(session, updateRoutine: updateRoutine)
+        try WorkoutSessionService(modelContext: modelContext).finishSession(
+                session,
+                updateRoutine: updateRoutine,
+                autoSaveRoutineSets: autoSaveRoutineSets
+            )
+        summarySession = session
         clearSession()
     }
 
+    func dismissSummary() {
+        summarySession = nil
+    }
+
     func discardWorkout(_ session: WorkoutSession, in modelContext: ModelContext) throws {
-        try WorkoutSessionService(modelContext: modelContext).discardSession(session)
+        try WorkoutSessionService(modelContext: modelContext).deleteSession(session)
         clearSession()
     }
 
@@ -57,7 +68,7 @@ final class WorkoutSessionManager: ObservableObject {
     func restoreActiveSession(
         from modelContext: ModelContext
     ) throws {
-        guard activeSession == nil else { return }
+        guard activeSession == nil, summarySession == nil else { return }
 
         if let session = try WorkoutSessionService(modelContext: modelContext)
             .latestUnfinishedSession() {

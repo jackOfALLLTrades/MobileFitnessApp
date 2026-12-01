@@ -1,5 +1,5 @@
 //
-//  HomeView.swift
+//  AppRootView.swift
 //  MobileFitnessApp
 //
 //  Created by Kaden Brooks on 10/22/26.
@@ -8,11 +8,7 @@
 import SwiftUI
 import SwiftData
 
-extension EnvironmentValues {
-    @Entry var tabBottomScrollMargin: CGFloat = 0
-}
-
-struct HomeView: View {
+struct AppRootView: View {
 
     // MARK: - Dependencies
 
@@ -42,22 +38,30 @@ struct HomeView: View {
                     Label("Workout", systemImage: "dumbbell")
                 }
                 .tag(1)
+            
+            withWorkoutBanner(ProgressTabView())
+                .tabItem {
+                    Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
+                }
+                .tag(3)
 
-            withWorkoutBanner(WorkoutHistoryView(display: .profile))
+            withWorkoutBanner(ProfileView())
                 .tabItem {
                     Label("Profile", systemImage: "person")
                 }
                 .tag(2)
 
-            // Added Calendar view -- pending github style
-//            withWorkoutBanner(CalendarView())
-//                .tabItem {
-//                    Label("Calendar", systemImage: "calendar")
-//               }
-//               .tag(3)
         }
         .fullScreenCover(isPresented: activeWorkoutPresentation) {
-            if let session = workoutSessionManager.activeSession {
+            if let session = workoutSessionManager.summarySession {
+                NavigationStack {
+                    WorkoutSummaryView(session: session) {
+                        workoutSessionManager.dismissSummary()
+                    }
+                }
+                .tint(theme.accent)
+                .preferredColorScheme(theme.colorScheme)
+            } else if let session = workoutSessionManager.activeSession {
                 NavigationStack {
                     ActiveWorkoutView(session: session)
                 }
@@ -118,12 +122,17 @@ struct HomeView: View {
     private var activeWorkoutPresentation: Binding<Bool> {
         Binding(
             get: {
-                workoutSessionManager.activeSession != nil &&
-                !workoutSessionManager.isMinimized
+                workoutSessionManager.summarySession != nil
+                    || (workoutSessionManager.activeSession != nil
+                        && !workoutSessionManager.isMinimized)
             },
             set: { isPresented in
                 if !isPresented {
-                    workoutSessionManager.minimizeSession()
+                    if workoutSessionManager.summarySession != nil {
+                        workoutSessionManager.dismissSummary()
+                    } else {
+                        workoutSessionManager.minimizeSession()
+                    }
                 }
             }
         )
@@ -155,13 +164,14 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView()
+    AppRootView()
         .environmentObject(WorkoutSessionManager())
         .modelContainer(for: [
             Exercise.self,
             Routine.self,
             RoutineExercise.self,
             WorkoutSession.self,
+            WorkoutExercise.self,
             WorkoutSet.self
         ])
 }

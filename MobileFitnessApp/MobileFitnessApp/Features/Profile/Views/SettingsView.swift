@@ -7,14 +7,6 @@
 
 import SwiftUI
 
-enum AppPreferences {
-    static let historyPreviewCountKey = "historyPreviewCount"
-    static let historyPreviewCounts = 3...5
-    static let defaultHistoryPreviewCount = 5
-    static let themeKey = "bodiesTheme"
-    static let weightUnitKey = "workoutWeightUnit"
-}
-
 struct SettingsView: View {
     @AppStorage(AppPreferences.historyPreviewCountKey)
     private var historyPreviewCount = AppPreferences.defaultHistoryPreviewCount
@@ -23,6 +15,9 @@ struct SettingsView: View {
     private var weightUnit: WorkoutWeightUnit = .pounds
 
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
+    @AppStorage(AppPreferences.autoSaveRoutineSetsKey)
+    private var autoSaveRoutineSets = true
+
     @State private var showingThemePicker = false
 
     var body: some View {
@@ -49,6 +44,16 @@ struct SettingsView: View {
             }
             .themeListRow()
 
+            Section {
+                Toggle("Save Routine Set Counts", isOn: $autoSaveRoutineSets)
+                    .tint(theme.accent)
+            } header: {
+                Text("Routines")
+            } footer: {
+                Text("When finishing a workout with the same exercises, automatically save its number of sets to the routine. Exercise changes still ask for confirmation.")
+            }
+            .themeListRow()
+
             Section("Appearance") {
                 Button {
                     showingThemePicker = true
@@ -57,6 +62,8 @@ struct SettingsView: View {
                 }
             }
             .themeListRow()
+
+            WorkoutHistoryTransferSection()
 
 #if DEBUG
             DeveloperHistorySection()

@@ -8,8 +8,6 @@
 import SwiftUI
 
 struct RoutineExerciseSection: View {
-    @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
-
     let exercise: Exercise
     let rows: [UUID]
     let onReorder: () -> Void
@@ -95,11 +93,16 @@ struct RoutineExerciseSection: View {
                 onAddSet()
             } label: {
                 Label("Add Set", systemImage: "plus")
-                    .foregroundStyle(theme.accent)
                     .frame(maxWidth: .infinity)
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.vertical, 11)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(.bordered)
-            .tint(theme.accent)
+            .buttonStyle(.plain)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(.quaternary.opacity(0.5))
+            )
             .listRowSeparator(.hidden)
             .themeListRow()
         }

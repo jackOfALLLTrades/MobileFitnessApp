@@ -55,12 +55,18 @@ struct WorkoutSessionService {
         routineUpdate(for: session, catalog: catalog)?.routine
     }
 
-    func finishSession(_ session: WorkoutSession, updateRoutine: Bool = false) throws {
+    func finishSession(
+        _ session: WorkoutSession,
+        updateRoutine: Bool = false,
+        autoSaveRoutineSets: Bool = true
+    ) throws {
         if updateRoutine {
             let catalog = try modelContext.fetch(FetchDescriptor<Exercise>())
             if let update = routineUpdate(for: session, catalog: catalog) {
                 applyRoutineUpdate(update)
             }
+        } else if autoSaveRoutineSets {
+            updateRoutineSetCounts(for: session)
         }
 
         session.endDate = Date()
@@ -70,6 +76,28 @@ struct WorkoutSessionService {
         } catch {
             modelContext.rollback()
             throw error
+        }
+    }
+
+    /// Match occurrences individually; changing order alone must not reorder the saved routine.
+    private func updateRoutineSetCounts(for session: WorkoutSession) {
+        guard let routine = session.sourceRoutine,
+              !routine.isDeleted,
+              let startingNames = session.startingExerciseNames,
+              !session.exercises.isEmpty else { return }
+
+        let exercises = session.exercises.sorted { $0.order < $1.order }
+        let finalLineup = lineup(exercises.map(\.exerciseName))
+        guard finalLineup == lineup(startingNames),
+              finalLineup == lineup(routine.exercises.map { $0.exercise.name }) else { return }
+
+        var unmatched = routine.exercises.sorted { $0.order < $1.order }
+        for exercise in exercises {
+            guard let index = unmatched.firstIndex(where: {
+                $0.exercise.name.caseInsensitiveCompare(exercise.exerciseName) == .orderedSame
+            }) else { return }
+            let link = unmatched.remove(at: index)
+            link.plannedSets = max(1, exercise.sets.count)
         }
     }
 
@@ -115,7 +143,9 @@ struct WorkoutSessionService {
             if let matchIndex = unmatched.firstIndex(where: {
                 $0.exercise.persistentModelID == entry.exercise.persistentModelID
             }) {
-                unmatched.remove(at: matchIndex).order = index
+                let link = unmatched.remove(at: matchIndex)
+                link.order = index
+                link.plannedSets = entry.setCount
             } else {
                 let link = RoutineExercise(
                     exercise: entry.exercise,
@@ -132,7 +162,7 @@ struct WorkoutSessionService {
         }
     }
 
-    func discardSession(_ session: WorkoutSession) throws {
+    func deleteSession(_ session: WorkoutSession) throws {
         modelContext.delete(session)
         try modelContext.save()
     }

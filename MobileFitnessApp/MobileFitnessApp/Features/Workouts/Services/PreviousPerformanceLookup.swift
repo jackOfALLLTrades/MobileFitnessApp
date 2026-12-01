@@ -19,7 +19,7 @@ struct PreviousPerformanceLookup {
 
         guard let previousExercise = latestExercise(for: exercise, before: session, in: workoutSessions),
               let previousSet = previousExercise.sets.sorted(by: { $0.order < $1.order })
-                .first(where: { $0.order == setOrder }) else {
+                .first(where: { $0.order == setOrder && $0.isCompleted }) else {
             return "—"
         }
 

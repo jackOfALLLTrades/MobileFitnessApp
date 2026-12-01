@@ -1,6 +1,34 @@
 # Bodies feature backlog
 
-Suggested order from smallest change to largest. Completed items are checked off.
+Newest planned work appears first. Completed items below preserve the earlier backlog.
+
+## Backup and swipe styling — November 21, 2026
+
+- [ ] **Refine swipe-to-delete appearance.** Make the revealed action fill its rectangular row area instead of using the native floating rounded button. Ensure delete/remove actions use destructive red consistently across themes. Defer custom swipe gestures until later.
+- [x] **Import/export completed workout history as CSV.** Add Settings backup actions for restoring lifts during testing. Preserve workout dates, exercise modes, all sets and completion states, stored weights in pounds, and notes. Validate before importing, append without replacing existing data, and skip exact matches. Device file-picker and SwiftData round-trip verification remains required.
+
+## Phone testing backlog — November 21, 2026
+
+- [x] **Keep the active workout timer visible.** Preserve native navigation buttons and the full duration/exercise header at the top of the list, then swap navigation controls for a material banner with minimize, workout name, elapsed time, completion percentage, and Finish after scrolling past it.
+- [x] **Improve numeric keyboard dismissal.** Keep the standard numeric keyboard without an accessory Done button. Dismiss by tapping unused space or checking a set; preserve select-all-on-focus behavior.
+- [x] **Dismiss editing from unused screen space.** Tapping outside inputs and controls should close the keyboard without interfering with buttons, scrolling, or exercise gestures.
+- [x] **Select input contents on focus.** Tapping a weight or reps field should select its existing value so typing replaces it.
+- [x] **Improve set completion feedback.** Keep the green check, dismiss editing when checking a set, and add haptics plus a subtle row pulse that respects Reduce Motion. Previous performance excludes unchecked sets. Haptics still need device verification.
+- [x] **Detect and celebrate workout personal records.** Track a new heaviest completed set (1+ reps) and a new highest single-set volume (weight × reps) for each weighted exercise. Celebrate from the set row and list both record types in the workout summary.
+- [x] **Show workout completion progress.** Display checked sets versus total sets, with a progress bar or percentage that updates as sets are added, removed, checked, or unchecked.
+- [x] **Automatically save routine set-count changes on finish.** When the exercise lineup is unchanged, update the source routine's planned set counts without prompting. Offer a setting to disable this; discarded workouts must not update routines. Preserve the existing exercise-change confirmation flow.
+- [x] **Collapse and reorder exercises with a long press.** Use a dedicated compact overlay with a floating held row, animated neighboring rows, and edge scrolling. Keep the workout list mounted underneath and preserve entered values, completion state, and the moved exercise’s viewport anchor. Add light haptics on grab, slot changes, and release; haptics need device verification.
+- [ ] **Resume workouts from the Lock Screen.** Investigate a Live Activity showing an ongoing workout and elapsed time, with a tap opening the active session. End it when the workout finishes or is discarded.
+- [x] **Add a workout summary and sharing.** Show duration, completed exercises and sets, total weighted volume, personal records, and primary-muscle distribution after finishing. Provide a share action for posting to other apps/social media.
+- [ ] **Add a muscle distribution body map.** Explore a front-and-back anatomy illustration that can highlight multiple muscle groups dynamically from the workout's completed exercises. Keep the current primary-muscle bar chart until a suitable reusable asset or renderable model is available.
+- [ ] **Unify optional hints and tips.** Give contextual guidance consistent theme styling and a persistent Settings toggle, including existing swipe-action hints.
+- [ ] **Refresh the Dark theme.** Replace the black/orange palette with a black, white, and gray palette; keep inputs, selection, and completion states legible.
+- [x] **Review structure and duplication before implementation.** Review recent teammate changes, the disabled Calendar tab and its duplicate implementation, shared set/input components, and ownership of view, view-model, and service logic.
+- [x] **Fix duplicate catalog entries and remove the unused Calendar screen.** Keep one definition per exercise with the correct logging mode, repair previously seeded duplicates while preserving routine links, and retain the styled Home calendar.
+
+- [x] **Clarify code organization before PR detection.** Separate Profile from full history, give shared preferences/theming and reorder state dedicated homes, extract active workout list/navigation responsibilities, and update architecture documentation. Full Xcode regression verification remains required.
+
+## Earlier backlog
 
 - [x] **Restore the Profile tab label and keep workout history.** In `HomeView`, replace the stacked History and Profile tab modifiers with one Profile tab. Keep the existing history and workout detail screens accessible there.
 - [x] **Expand the built-in exercise catalog.** Add movements such as Push-Up, Chin-Up, Dip, and Reverse Crunch. Pull-Up and Hanging Leg Raise already exist. Verify that reseeding adds missing exercises without creating duplicates.
@@ -20,4 +48,4 @@ Suggested order from smallest change to largest. Completed items are checked off
 
 - **Rest timer:** Default duration and whether checking off a set starts the timer automatically.
 - **Calendar week start:** Follow the device default or let users choose Sunday or Monday.
-- **Export workout history:** Download a CSV with workouts, sets, units, and notes.
+- **Expand backups:** Consider routines and active-workout backup in addition to completed-history CSV.
