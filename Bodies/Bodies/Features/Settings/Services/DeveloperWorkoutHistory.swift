@@ -106,6 +106,9 @@ struct DeveloperWorkoutHistory {
     }
 
     func populateRoutines() throws -> Int {
+        // Demo routine creation may be the first feature to access the catalog.
+        ExerciseCatalog.seed(into: modelContext)
+
         let routines = try modelContext.fetch(FetchDescriptor<Routine>())
         let existingNames = Set(routines.map { normalizedName($0.name) })
         let exercises = try modelContext.fetch(FetchDescriptor<Exercise>())
