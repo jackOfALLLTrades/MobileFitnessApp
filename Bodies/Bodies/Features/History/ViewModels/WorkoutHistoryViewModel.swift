@@ -8,7 +8,7 @@
 import Observation
 import SwiftData
 
-/// Coordinates confirmed deletion for both the Profile preview and full history.
+/// Coordinates confirmed deletion for both the History preview and full history.
 @MainActor
 @Observable
 final class WorkoutHistoryViewModel {

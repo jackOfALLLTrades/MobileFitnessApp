@@ -1,5 +1,5 @@
 //
-//  ProfileView.swift
+//  HistoryDashboardView.swift
 //  Bodies
 //
 //  Created by Brooks Coleman on 11/21/26.
@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct HistoryView: View {
+struct HistoryDashboardView: View {
     let navigationResetID: UUID
 
     @Environment(\.calendar) private var calendar

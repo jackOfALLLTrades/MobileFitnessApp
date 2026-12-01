@@ -29,7 +29,7 @@ struct AppRootView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
 
-            withWorkoutBanner(DashboardView(navigationResetID: homeNavigationID))
+            withWorkoutBanner(HomeView(navigationResetID: homeNavigationID))
                 .tabItem {
                     Label("Home", systemImage: "house")
                 }
@@ -40,7 +40,7 @@ struct AppRootView: View {
                     Label("Workout", systemImage: "dumbbell")
                 }
                 .tag(1)
-            withWorkoutBanner(HistoryView(navigationResetID: historyNavigationID))
+            withWorkoutBanner(HistoryDashboardView(navigationResetID: historyNavigationID))
                 .tabItem {
                     Label("History", systemImage: "calendar")
                 }

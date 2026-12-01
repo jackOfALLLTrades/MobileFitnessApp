@@ -1,5 +1,5 @@
 //
-//  WorkoutCalendarView.swift
+//  WorkoutCalendarSections.swift
 //  Bodies
 //
 //  Created by Ryan Domathoti on 11/9/26.

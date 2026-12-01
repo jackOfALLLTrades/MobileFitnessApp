@@ -1,5 +1,5 @@
 //
-//  ProgressTabView.swift
+//  HomeDashboardSections.swift
 //  Bodies
 //
 //  Created by Zaynab Tabassi on 11/29/26.
@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct ProgressDashboardSections: View {
+struct HomeDashboardSections: View {
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
     @Query(
         filter: #Predicate<WorkoutSession> { $0.isCompleted },

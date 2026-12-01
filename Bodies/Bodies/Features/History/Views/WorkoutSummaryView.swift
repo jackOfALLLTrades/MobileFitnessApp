@@ -23,22 +23,6 @@ private struct ConditionalThemedBackButton: ViewModifier {
     }
 }
 
-private struct SummaryMuscleGroup: Identifiable {
-    let name: String
-    let completedSets: Int
-
-    var id: String { name }
-}
-
-private struct WorkoutSummaryMetrics {
-    let completedExercises: Int
-    let completedSets: Int
-    let weightedVolume: Double
-    let duration: String
-    let muscleGroups: [SummaryMuscleGroup]
-    let personalRecords: [PersonalRecordAchievement]
-}
-
 private struct WorkoutShareItem: Identifiable {
     let id = UUID()
     let image: UIImage
@@ -58,55 +42,16 @@ struct WorkoutSummaryView: View {
     private var completedSessions: [WorkoutSession]
 
     @State private var shareItem: WorkoutShareItem?
+    private let viewModel = WorkoutSummaryViewModel()
 
     let session: WorkoutSession
     var onDone: (() -> Void)? = nil
 
     private var metrics: WorkoutSummaryMetrics {
-        let exercisesWithSets = session.exercises.filter { exercise in
-            exercise.sets.contains(where: \.isCompleted)
-        }
-        let completedSetCount = session.exercises
-            .flatMap(\.sets)
-            .filter(\.isCompleted)
-            .count
-
-        var muscleSetCounts: [String: Int] = [:]
-        var muscleGroupByExercise: [String: String] = [:]
-        for exercise in catalog where muscleGroupByExercise[exercise.name.lowercased()] == nil {
-            muscleGroupByExercise[exercise.name.lowercased()] = exercise.muscleGroup
-        }
-
-        for exercise in session.exercises {
-            let setCount = exercise.sets.filter(\.isCompleted).count
-            guard setCount > 0 else { continue }
-            let group = muscleGroupByExercise[exercise.exerciseName.lowercased()] ?? "Other"
-            muscleSetCounts[group, default: 0] += setCount
-        }
-
-        let previousSessions = completedSessions.filter {
-            $0.persistentModelID != session.persistentModelID
-                && $0.startDate < session.startDate
-        }
-        let records = PersonalRecordDetector().achievements(
-            forCompletedSession: session,
-            previousSessions: previousSessions
-        )
-
-        let duration = WorkoutDurationFormatter.string(
-            since: session.startDate,
-            now: session.endDate ?? session.startDate
-        )
-
-        return WorkoutSummaryMetrics(
-            completedExercises: exercisesWithSets.count,
-            completedSets: completedSetCount,
-            weightedVolume: PersonalRecordDetector().completedWeightedVolume(in: session),
-            duration: duration,
-            muscleGroups: muscleSetCounts.keys.sorted().map {
-                SummaryMuscleGroup(name: $0, completedSets: muscleSetCounts[$0] ?? 0)
-            },
-            personalRecords: records
+        viewModel.metrics(
+            for: session,
+            catalog: catalog,
+            completedSessions: completedSessions
         )
     }
 

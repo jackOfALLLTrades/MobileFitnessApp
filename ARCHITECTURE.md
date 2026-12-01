@@ -20,8 +20,13 @@ Paths below are relative to `Bodies/Bodies`.
 | --- | --- |
 | `App` | Entry point, SwiftData container, app-wide tabs, workout presentation |
 | `App/Views` | Launch presentation, including the splash animation |
-| `Features/Dashboard/Views` | Home screen and monthly workout calendar |
-| `Features/Exercises` | Library models, built-in catalog, browsing, selection, and custom exercise creation |
+| `Features/Home/Views` | Home screen, dashboard sections, weekly statistics, exercise progress, and muscle summary |
+| `Features/Home/Services` | Home dashboard calculations |
+| `Features/Exercises/Models` | Exercise records and logging modes |
+| `Features/Exercises/Data` | Built-in exercise catalog, muscle mappings, and external catalog identifiers |
+| `Features/Exercises/Services` | Search/grouping and external exercise-info lookup |
+| `Features/Exercises/Views` | Exercise library, selection, creation, and detail screens |
+| `Features/Exercises/ViewModels` | Draft selection and asynchronous exercise-info loading state |
 | `Features/Routines` | Blueprint models, routine list, editor views, and draft editing state |
 | `Features/Workouts/Models` | Session records, exercise snapshots, sets, and weight units |
 | `Features/Workouts/Views` | Active workout UI, keyboard bridges, banners, and reorder overlay |
@@ -29,10 +34,10 @@ Paths below are relative to `Bodies/Bodies`.
 | `Features/Workouts/Services` | Session persistence, routine synchronization, previous-performance lookup, and formatting |
 | `Features/History/Models` | Portable workout backup snapshots, independent of SwiftData |
 | `Features/History/Services` | Versioned CSV encoding/validation and isolated history import/export |
-| `Features/History/Views` | Full history, workout detail, shared history rows, and deletion dialogs |
-| `Features/History/ViewModels` | Shared confirmed-deletion state and action |
-| `Features/Profile/Views` | Profile, annual calendar, Settings, theme picker, and developer controls |
-| `Features/Profile/Services` | Debug-only demo history operations |
+| `Features/History/Views` | History dashboard, annual and monthly calendars, full history, workout detail, shared rows, and deletion dialogs |
+| `Features/History/ViewModels` | Confirmed-deletion state and workout-summary metric derivation |
+| `Features/Settings/Views` | Settings screen, first-run onboarding, theme picker/editor, and developer controls |
+| `Features/Settings/Services` | Debug-only demo history operations |
 | `Shared/Preferences` | Persistent preference keys and defaults |
 | `Shared/Theming` | Theme palettes and view modifiers |
 | `Shared/Views` | Components and environment values used by multiple features |
@@ -41,19 +46,21 @@ Paths below are relative to `Bodies/Bodies`.
 
 ## Screen ownership
 
-### App and dashboard
+### App and Home
 
-`BodiesApp` registers the model container, creates the session manager, applies appearance, and presents the splash over `AppRootView`. `AppRootView` owns the Home, Workout, and Profile tabs, minimized workout banners, and full-screen active workout presentation. `DashboardView` owns the Home navigation stack and displays `WorkoutCalendarView`.
+`BodiesApp` registers the model container, creates the session manager, applies appearance, and presents the splash over `AppLaunchView`. `AppLaunchView` routes first-run profile setup to `OnboardingView` and normal use to `AppRootView`. `AppRootView` owns the Home, Workout, and History tabs, minimized workout banners, and full-screen active workout presentation. `HomeView` owns the Home navigation stack and composes `HomeDashboardSections`.
+
+`HomeDashboardSections` presents the latest workout, weekly statistics, exercise progress, and muscles worked. The monthly workout calendar lives with the History feature as `WorkoutCalendarSections`.
 
 `TabScrollMarginEnvironment` defines the shared bottom-scroll-margin environment value. The app root supplies it to tab content so lists can accommodate a minimized workout banner.
 
-### Profile and history
+### History
 
-`ProfileView` owns its navigation stack, annual activity calendar, recent-workout preview, Settings link, and link to full history. Its query fetches up to the maximum preview count plus one so it can determine whether to show the full-history link.
+`HistoryDashboardView` owns the History navigation stack, annual activity calendar, recent-workout preview, Settings link, and link to full history. Its query fetches up to the maximum preview count plus one so it can determine whether to show the full-history link. `AnnualWorkoutCalendarView` and `WorkoutCalendarSections` provide the annual and monthly activity calendars.
 
-`WorkoutHistoryView` owns the full completed-workout list. It is pushed within the existing navigation stack. It no longer doubles as the Profile screen.
+`WorkoutHistoryView` owns the full completed-workout list. It is pushed within the existing History navigation stack.
 
-Both screens use `WorkoutHistoryRows` for links, empty state, and swipe actions, plus `WorkoutDeletionModifier` for confirmation and error presentation. Each screen has its own `WorkoutHistoryViewModel`, which holds the selected workout and performs confirmed deletion through the session service. `WorkoutDetailView` presents checked sets and saved notes for a completed workout.
+The dashboard preview and full list use `WorkoutHistoryRows` for links, empty state, and swipe actions, plus `WorkoutDeletionModifier` for confirmation and error presentation. `WorkoutHistoryViewModel` holds the selected workout and deletion presentation state, then performs confirmed deletion through the session service. `WorkoutSummaryViewModel` derives duration, completion counts, volume, muscle distribution, and personal records; `WorkoutSummaryView` renders and shares those values. `WorkoutDetailView` presents checked sets and saved notes for a completed workout.
 
 ### Active workout
 
@@ -87,13 +94,15 @@ When finishing a workout:
 
 `RoutineEditorViewModel` owns an uncommitted name, selection, and planned-set rows. `RoutineEditorView` owns navigation and dismisses only after saving succeeds. `RoutineListView` starts sessions through the manager.
 
-`ExerciseSelectionViewModel` owns draft selection and search/sort preferences. `ExerciseSelectionView` owns picker presentation, committing selection, and library deletion. `ExerciseBrowser` shares search and grouping logic. Related small browsing types stay in that helper's file.
+`ExerciseSelectionViewModel` owns draft selection and search/sort preferences. `ExerciseSelectionView` owns picker presentation, committing selection, and library deletion. `ExerciseInfoViewModel` owns the exercise-info request state and maps lookup failures to user-facing messages; `ExerciseInfoView` renders loading, success, and failure states. `ExerciseBrowser` shares search and grouping logic. Related small browsing types stay in that helper's file.
 
 `PreviousPerformanceLookup` reads supplied history without fetching or saving. It uses the latest earlier completed session containing the exercise; a missing or unchecked set at the requested order displays a dash. Notes are looked up separately.
 
 ## Preferences, themes, and developer tools
 
-`AppPreferences` owns stable storage keys and history-preview defaults; it is independent of `SettingsView`. Settings remains under Profile because that feature presents it, although active workouts can also open it.
+`AppPreferences` owns stable storage keys and history-preview defaults; it is independent of `SettingsView`. Settings is a dedicated feature reachable from the History tab and active workouts.
+
+`OnboardingView` collects the initial profile details and theme-related preferences during first launch. It is presented by `AppLaunchView`, not from the Settings screen.
 
 `BodiesTheme` defines palettes and color schemes. `ThemeModifiers` applies themed backgrounds, rows, and back buttons. These are shared presentation helpers, not workout business logic.
 
@@ -129,4 +138,4 @@ Run `Scripts/test-workout-history-csv.sh` for standalone CSV round-trip and malf
 
 Build and run in Xcode with an iOS 26 destination. Syntax parsing alone does not verify SwiftUI types, SwiftData schema loading, navigation, or gestures.
 
-Check Profile preview counts, full history navigation, calendar-to-detail links, deletion confirmation/cancel, and theme changes. Check routine creation/editing, starting with planned set counts, numeric entry and completion feedback, notes, replacement/deletion, both reorder paths, minimize/reopen, finish/discard, and restoration after relaunch. Test automatic set-count synchronization both enabled and disabled. On a phone, verify grab, slot-change, release, and set-completion haptics.
+Check History preview counts, full history navigation, calendar-to-detail links, deletion confirmation/cancel, and theme changes. Check routine creation/editing, starting with planned set counts, numeric entry and completion feedback, notes, replacement/deletion, both reorder paths, minimize/reopen, finish/discard, and restoration after relaunch. Test automatic set-count synchronization both enabled and disabled. On a phone, verify grab, slot-change, release, and set-completion haptics.

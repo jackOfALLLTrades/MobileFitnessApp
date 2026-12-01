@@ -14,19 +14,12 @@ struct ExerciseInfoView: View {
 
     let exerciseName: String
 
-    private enum LoadState {
-        case loading
-        case loaded(ExerciseInfo)
-        case failed(String)
-    }
-
-    @State private var state: LoadState = .loading
-    private let service = ExerciseInfoService()
+    @State private var viewModel = ExerciseInfoViewModel()
 
     var body: some View {
         NavigationStack {
             Group {
-                switch state {
+                switch viewModel.state {
                 case .loading:
                     ProgressView("Loading…")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -50,7 +43,9 @@ struct ExerciseInfoView: View {
             }
         }
         .tint(theme.accent)
-        .task { await load() }
+        .task(id: exerciseName) {
+            await viewModel.load(for: exerciseName)
+        }
     }
 
     private func infoList(_ info: ExerciseInfo) -> some View {
@@ -131,13 +126,4 @@ struct ExerciseInfoView: View {
         .frame(maxWidth: .infinity, minHeight: 150)
     }
 
-    private func load() async {
-        do {
-            state = .loaded(try await service.info(for: exerciseName))
-        } catch ExerciseInfoError.notFound {
-            state = .failed("There's no info for this exercise yet. Custom exercises may not be in the exercise database.")
-        } catch {
-            state = .failed("Couldn't load info. Check your internet connection and try again.")
-        }
-    }
 }

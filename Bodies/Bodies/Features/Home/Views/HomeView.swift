@@ -1,5 +1,5 @@
 //
-//  DashboardView.swift
+//  HomeView.swift
 //  Bodies
 //
 //  Created by Kaden Brooks on 10/22/26.
@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct DashboardView: View {
+struct HomeView: View {
     let navigationResetID: UUID
 
     @AppStorage(AppPreferences.userNameKey) private var userName = ""
@@ -21,7 +21,7 @@ struct DashboardView: View {
     var body: some View {
         NavigationStack {
             List {
-                ProgressDashboardSections()
+                HomeDashboardSections()
             }
             .contentMargins(.bottom, tabBottomScrollMargin, for: .scrollContent)
             .themeBackground()
@@ -32,7 +32,7 @@ struct DashboardView: View {
 }
 
 #Preview {
-    DashboardView()
+    HomeView()
         .modelContainer(for: [
             Exercise.self,
             Routine.self,
