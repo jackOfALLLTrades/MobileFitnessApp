@@ -14,7 +14,7 @@ Weights are stored in pounds. `WorkoutWeightUnit` converts at input and display 
 
 ## Folder map
 
-Paths below are relative to `MobileFitnessApp/Bodies`.
+Paths below are relative to `Bodies/Bodies`.
 
 | Folder | Responsibility |
 | --- | --- |

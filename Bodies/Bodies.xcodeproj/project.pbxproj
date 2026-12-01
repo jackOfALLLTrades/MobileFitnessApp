@@ -7,13 +7,13 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		0DE2BC84308A8CC300489099 /* MobileFitnessApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MobileFitnessApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0DE2BC84308A8CC300489099 /* Bodies.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bodies.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		0DE2BC86308A8CC300489099 /* MobileFitnessApp */ = {
+		0DE2BC86308A8CC300489099 /* Bodies */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = MobileFitnessApp;
+			path = Bodies;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -32,7 +32,7 @@
 		0DE2BC7B308A8CC300489099 = {
 			isa = PBXGroup;
 			children = (
-				0DE2BC86308A8CC300489099 /* MobileFitnessApp */,
+				0DE2BC86308A8CC300489099 /* Bodies */,
 				0DE2BC85308A8CC300489099 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -40,7 +40,7 @@
 		0DE2BC85308A8CC300489099 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				0DE2BC84308A8CC300489099 /* MobileFitnessApp.app */,
+				0DE2BC84308A8CC300489099 /* Bodies.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,9 +48,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		0DE2BC83308A8CC300489099 /* MobileFitnessApp */ = {
+		0DE2BC83308A8CC300489099 /* Bodies */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 0DE2BC8F308A8CC400489099 /* Build configuration list for PBXNativeTarget "MobileFitnessApp" */;
+			buildConfigurationList = 0DE2BC8F308A8CC400489099 /* Build configuration list for PBXNativeTarget "Bodies" */;
 			buildPhases = (
 				0DE2BC80308A8CC300489099 /* Sources */,
 				0DE2BC81308A8CC300489099 /* Frameworks */,
@@ -61,11 +61,11 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				0DE2BC86308A8CC300489099 /* MobileFitnessApp */,
+				0DE2BC86308A8CC300489099 /* Bodies */,
 			);
-			name = MobileFitnessApp;
-			productName = MobileFitnessApp;
-			productReference = 0DE2BC84308A8CC300489099 /* MobileFitnessApp.app */;
+			name = Bodies;
+			productName = Bodies;
+			productReference = 0DE2BC84308A8CC300489099 /* Bodies.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -83,7 +83,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 0DE2BC7F308A8CC300489099 /* Build configuration list for PBXProject "MobileFitnessApp" */;
+			buildConfigurationList = 0DE2BC7F308A8CC300489099 /* Build configuration list for PBXProject "Bodies" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -97,7 +97,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				0DE2BC83308A8CC300489099 /* MobileFitnessApp */,
+				0DE2BC83308A8CC300489099 /* Bodies */,
 			);
 		};
 /* End PBXProject section */
@@ -247,25 +247,27 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = MobileFitnessApp/MobileFitnessApp.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Bodies/Bodies.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7GLH238JGR;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Bodies;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Bodies reads your height, weight, and date of birth from Apple Health to fill in your profile.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = FitnessApp.MobileFitnessApp;
+				PRODUCT_BUNDLE_IDENTIFIER = com.brooksmcoleman.bodies;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -282,25 +284,27 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = MobileFitnessApp/MobileFitnessApp.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Bodies/Bodies.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 7GLH238JGR;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Bodies;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Bodies reads your height, weight, and date of birth from Apple Health to fill in your profile.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = FitnessApp.MobileFitnessApp;
+				PRODUCT_BUNDLE_IDENTIFIER = com.brooksmcoleman.bodies;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -315,7 +319,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		0DE2BC7F308A8CC300489099 /* Build configuration list for PBXProject "MobileFitnessApp" */ = {
+		0DE2BC7F308A8CC300489099 /* Build configuration list for PBXProject "Bodies" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				0DE2BC8D308A8CC400489099 /* Debug */,
@@ -324,7 +328,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		0DE2BC8F308A8CC400489099 /* Build configuration list for PBXNativeTarget "MobileFitnessApp" */ = {
+		0DE2BC8F308A8CC400489099 /* Build configuration list for PBXNativeTarget "Bodies" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				0DE2BC90308A8CC400489099 /* Debug */,
