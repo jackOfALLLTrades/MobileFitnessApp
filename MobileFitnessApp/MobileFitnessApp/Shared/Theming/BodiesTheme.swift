@@ -12,6 +12,7 @@ enum BodiesTheme: String, CaseIterable {
     case dark = "Dark"
     case springCream = "Spring Cream"
     case xcode = "Xcode"
+    case custom = "Custom"
 
     var displayName: String { self == .springCream ? "Spring" : rawValue }
 
@@ -19,6 +20,7 @@ enum BodiesTheme: String, CaseIterable {
         switch self {
         case .light, .springCream: .light
         case .dark, .xcode: .dark
+        case .custom: CustomThemeStore.shared.colorScheme
         }
     }
 
@@ -28,6 +30,7 @@ enum BodiesTheme: String, CaseIterable {
         case .dark: Color(red: 1.00, green: 0.63, blue: 0.30)
         case .springCream: Color(red: 67.0 / 255, green: 176.0 / 255, blue: 42.0 / 255)
         case .xcode: Color(red: 0.76, green: 0.62, blue: 0.98)
+        case .custom: CustomThemeStore.shared.accent
         }
     }
 
@@ -37,6 +40,7 @@ enum BodiesTheme: String, CaseIterable {
         case .dark: Color(red: 0.07, green: 0.07, blue: 0.08)
         case .springCream: Color(red: 233.0 / 255, green: 233.0 / 255, blue: 230.0 / 255)
         case .xcode: Color(red: 0.12, green: 0.13, blue: 0.16)
+        case .custom: CustomThemeStore.shared.background
         }
     }
 
@@ -46,9 +50,9 @@ enum BodiesTheme: String, CaseIterable {
         case .dark: Color(red: 0.13, green: 0.13, blue: 0.14)
         case .springCream: Color(red: 0.98, green: 0.97, blue: 0.95)
         case .xcode: Color(red: 0.17, green: 0.18, blue: 0.22)
+        case .custom: CustomThemeStore.shared.surface
         }
     }
 
     var usesCustomSurfaces: Bool { self != .light }
 }
-
