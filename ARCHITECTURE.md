@@ -134,7 +134,7 @@ An earlier cleanup renamed SwiftData entity `SessionExercise` to `WorkoutExercis
 
 ## Verification
 
-Run `Scripts/test-workout-history-csv.sh` for standalone CSV round-trip and malformed-input checks. In Xcode, export a workout, import it into an empty test install, then import it again to verify exact matches are skipped. Confirm dates, notes, weights in both display units, timed/bodyweight sets, and completion states.
+In Xcode, export a workout, import it into an empty test install, then import it again to verify exact matches are skipped. Confirm dates, notes, weights in both display units, timed/bodyweight sets, and completion states.
 
 Build and run in Xcode with an iOS 26 destination. Syntax parsing alone does not verify SwiftUI types, SwiftData schema loading, navigation, or gestures.
 
