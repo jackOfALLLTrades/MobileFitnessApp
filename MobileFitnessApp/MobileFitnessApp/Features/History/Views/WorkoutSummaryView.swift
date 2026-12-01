@@ -40,6 +40,7 @@ private struct WorkoutSummaryMetrics {
 }
 
 struct WorkoutSummaryView: View {
+    @Environment(\.tabBottomScrollMargin) private var tabBottomScrollMargin
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
     @AppStorage(AppPreferences.weightUnitKey)
     private var weightUnit: WorkoutWeightUnit = .pounds
@@ -128,6 +129,7 @@ struct WorkoutSummaryView: View {
             .padding()
             .frame(maxWidth: .infinity)
         }
+        .contentMargins(.bottom, tabBottomScrollMargin, for: .scrollContent)
         .themeBackground()
         .navigationTitle("Workout Summary")
         .navigationBarTitleDisplayMode(.inline)

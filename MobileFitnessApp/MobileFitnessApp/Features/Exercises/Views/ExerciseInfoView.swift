@@ -56,51 +56,46 @@ struct ExerciseInfoView: View {
     private func infoList(_ info: ExerciseInfo) -> some View {
         List {
             Section {
-                            if let url = info.imageURL {
-                                AsyncImage(url: url) { image in
-                                    image.resizable().scaledToFit()
-                                } placeholder: {
-                                    ProgressView()
-                                }
-                                .frame(maxWidth: .infinity, maxHeight: 220)
-                            } else {
-                                Image(systemName: "figure.strengthtraining.traditional")
-                                    .font(.system(size: 60))
-                                    .foregroundStyle(.secondary)
-                                    .frame(maxWidth: .infinity, minHeight: 120)
-                            }
-                        }
+                exerciseImage(info.imageURL)
+            }
+            .themeListRow()
 
-            if info.name.lowercased() != exerciseName.lowercased() {
+            if info.imageURL == nil,
+               info.name.lowercased() != exerciseName.lowercased() {
                 Section {
                     Text("Showing info for \(info.name)")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                .themeListRow()
             }
 
             if !info.primaryMuscles.isEmpty {
                 Section("Target Muscles") {
                     Text(info.primaryMuscles.joined(separator: ", "))
                 }
+                .themeListRow()
             }
 
             if !info.secondaryMuscles.isEmpty {
                 Section("Also Works") {
                     Text(info.secondaryMuscles.joined(separator: ", "))
                 }
+                .themeListRow()
             }
 
             if !info.equipment.isEmpty {
                 Section("Equipment") {
                     Text(info.equipment.joined(separator: ", "))
                 }
+                .themeListRow()
             }
 
             if !info.description.isEmpty {
                 Section("How To") {
                     Text(info.description)
                 }
+                .themeListRow()
             }
 
             Section {
@@ -108,8 +103,42 @@ struct ExerciseInfoView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            .themeListRow()
         }
-        .scrollContentBackground(.hidden)
+    }
+
+    @ViewBuilder
+    private func exerciseImage(_ url: URL?) -> some View {
+        if let url {
+            AsyncImage(url: url) { phase in
+                if let image = phase.image {
+                    image
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxHeight: 220)
+                } else if phase.error != nil {
+                    noImageAvailable
+                } else {
+                    ProgressView()
+                        .tint(theme.accent)
+                        .frame(maxWidth: .infinity, minHeight: 150)
+                }
+            }
+            .frame(maxWidth: .infinity)
+        } else {
+            noImageAvailable
+        }
+    }
+
+    private var noImageAvailable: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "figure.strengthtraining.traditional")
+                .font(.system(size: 42))
+            Text("No Image Available")
+                .font(.subheadline.weight(.medium))
+        }
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, minHeight: 150)
     }
 
     private func load() async {

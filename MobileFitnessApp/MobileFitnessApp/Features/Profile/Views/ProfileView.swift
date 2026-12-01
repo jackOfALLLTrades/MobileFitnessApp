@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct ProfileView: View {
+struct HistoryView: View {
     @Environment(\.calendar) private var calendar
     @Environment(\.tabBottomScrollMargin) private var tabBottomScrollMargin
     @AppStorage(AppPreferences.historyPreviewCountKey)
@@ -38,6 +38,7 @@ struct ProfileView: View {
                     AnnualWorkoutCalendarView(calendar: calendar)
                         .themeListRow()
                 }
+                WorkoutCalendarSections()
                 Section("History") {
                     WorkoutHistoryRows(
                         sessions: Array(recentSessions.prefix(previewCount)),
@@ -51,7 +52,7 @@ struct ProfileView: View {
             }
             .contentMargins(.bottom, tabBottomScrollMargin, for: .scrollContent)
             .themeBackground()
-            .navigationTitle("Profile")
+            .navigationTitle("History")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink { SettingsView() } label: {

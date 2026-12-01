@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct WorkoutCalendarView: View {
+struct WorkoutCalendarSections: View {
 
     @Query(
         filter: #Predicate<WorkoutSession> { $0.isCompleted },
@@ -20,7 +20,6 @@ struct WorkoutCalendarView: View {
     @State private var selectedDate = Date()
 
     @Environment(\.calendar) private var calendar
-    @Environment(\.tabBottomScrollMargin) private var tabBottomScrollMargin
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
 
     var body: some View {
@@ -29,8 +28,8 @@ struct WorkoutCalendarView: View {
         }
         let selectedWorkouts = workoutsByDay[calendar.startOfDay(for: selectedDate)] ?? []
 
-        List {
-            Section("Workout Calendar") {
+        Group {
+            Section("Monthly Calendar") {
                 VStack(spacing: 12) {
                     monthHeader
                     weekdayHeader
@@ -63,8 +62,6 @@ struct WorkoutCalendarView: View {
                 }
             }
         }
-        .contentMargins(.bottom, tabBottomScrollMargin, for: .scrollContent)
-        .themeBackground()
     }
 
     // MARK: - Month Header

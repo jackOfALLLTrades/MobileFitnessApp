@@ -38,22 +38,9 @@ struct AppRootView: View {
                     Label("Workout", systemImage: "dumbbell")
                 }
                 .tag(1)
-            
-            withWorkoutBanner(ProgressTabView())
+            withWorkoutBanner(HistoryView())
                 .tabItem {
-                    Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
-                }
-                .tag(3)
-
-            withWorkoutBanner(ProgressTabView())
-                .tabItem {
-                    Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
-                }
-                .tag(3)
-
-            withWorkoutBanner(ProfileView())
-                .tabItem {
-                    Label("Profile", systemImage: "person")
+                    Label("History", systemImage: "calendar")
                 }
                 .tag(2)
 

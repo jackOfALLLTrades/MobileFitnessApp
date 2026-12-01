@@ -10,11 +10,16 @@ import SwiftData
 
 struct DashboardView: View {
     @AppStorage(AppPreferences.userNameKey) private var userName = ""
+    @Environment(\.tabBottomScrollMargin) private var tabBottomScrollMargin
 
     var body: some View {
         NavigationStack {
-            WorkoutCalendarView()
-                .navigationTitle(userName.isEmpty ? "Home" : "Hello, \(userName)")
+            List {
+                ProgressDashboardSections()
+            }
+            .contentMargins(.bottom, tabBottomScrollMargin, for: .scrollContent)
+            .themeBackground()
+            .navigationTitle(userName.isEmpty ? "Home" : "Hello, \(userName)")
         }
     }
 }
