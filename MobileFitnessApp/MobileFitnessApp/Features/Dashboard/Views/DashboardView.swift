@@ -23,7 +23,7 @@ struct DashboardView: View {
     var body: some View {
         NavigationStack {
             WorkoutCalendarView()
-                .navigationTitle(userName.isEmpty ? "Home" : "\(greeting), \(userName)")
+                .navigationTitle(userName.isEmpty ? "Home" : "\(greeting), \(userName)!")
         }
     }
 }
