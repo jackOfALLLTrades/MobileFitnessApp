@@ -11,6 +11,7 @@ struct ThemePickerView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var theme: BodiesTheme
     @State private var selection: BodiesTheme
+    @State private var showingEditor = false
 
     init(theme: Binding<BodiesTheme>) {
         _theme = theme
@@ -20,19 +21,30 @@ struct ThemePickerView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 140))], spacing: 16) {
-                    ForEach(BodiesTheme.allCases, id: \.self) { option in
-                        Button {
-                            selection = option
-                        } label: {
-                            preview(option)
+                VStack(spacing: 16) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 140))], spacing: 16) {
+                        ForEach(BodiesTheme.allCases, id: \.self) { option in
+                            Button {
+                                selection = option
+                            } label: {
+                                preview(option)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(option.displayName)
+                            .accessibilityAddTraits(selection == option ? .isSelected : [])
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(option.displayName)
-                        .accessibilityAddTraits(selection == option ? .isSelected : [])
+                    }
+
+                    Button {
+                        showingEditor = true
+                    } label: {
+                        Label("Edit Custom Theme", systemImage: "paintpalette")
                     }
                 }
                 .padding()
+            }
+            .sheet(isPresented: $showingEditor) {
+                CustomThemeEditorView { selection = .custom }
             }
             .themeBackground()
             .navigationTitle("Choose a Theme")
