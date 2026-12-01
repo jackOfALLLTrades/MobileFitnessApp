@@ -9,6 +9,8 @@ import SwiftUI
 import SwiftData
 
 struct WorkoutDetailView: View {
+    @Environment(\.tabBottomScrollMargin) private var tabBottomScrollMargin
+
     @AppStorage(AppPreferences.weightUnitKey)
     private var weightUnit: WorkoutWeightUnit = .pounds
 
@@ -72,6 +74,7 @@ struct WorkoutDetailView: View {
                 .themeListRow()
             }
         }
+        .contentMargins(.bottom, tabBottomScrollMargin, for: .scrollContent)
         .themeBackground()
         .navigationTitle(session.name)
         .themedBackButton()

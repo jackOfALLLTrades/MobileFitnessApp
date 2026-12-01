@@ -20,6 +20,7 @@ struct AppRootView: View {
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
 
     @State private var selectedTab = 0
+    @State private var homeNavigationID = UUID()
     @State private var historyNavigationID = UUID()
     @State private var showingCancelConfirmation = false
 
@@ -28,7 +29,7 @@ struct AppRootView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
 
-            withWorkoutBanner(DashboardView())
+            withWorkoutBanner(DashboardView(navigationResetID: homeNavigationID))
                 .tabItem {
                     Label("Home", systemImage: "house")
                 }
@@ -47,6 +48,9 @@ struct AppRootView: View {
 
         }
         .onChange(of: selectedTab) { previousTab, newTab in
+            if previousTab == 0 && newTab != 0 {
+                homeNavigationID = UUID()
+            }
             if previousTab == 2 && newTab != 2 {
                 historyNavigationID = UUID()
             }

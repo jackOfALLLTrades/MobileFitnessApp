@@ -117,13 +117,22 @@ struct WorkoutSummaryView: View {
                 )
 
                 Button(action: shareSummary) {
-                    Label("Share Workout", systemImage: "square.and.arrow.up")
-                        .font(.headline)
+                    HStack(spacing: 10) {
+                        Image(systemName: "square.and.arrow.up")
+                            .foregroundStyle(theme.accent)
+                        Text("Share Workout")
+                            .foregroundStyle(.primary)
+                    }
+                    .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 13)
+                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16)
+                            .strokeBorder(theme.accent.opacity(0.18), lineWidth: 1)
+                    }
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
+                .buttonStyle(.plain)
             }
             .frame(maxWidth: 500)
             .padding()

@@ -181,6 +181,7 @@ struct WorkoutExerciseSection: View {
                     } label: {
                         Label("Remove Note", systemImage: "trash")
                     }
+                    .tint(.red)
                 }
             }
 
@@ -214,6 +215,7 @@ struct WorkoutExerciseSection: View {
                         } label: {
                             Label("Remove", systemImage: "trash")
                         }
+                        .tint(.red)
                     }
                 }
             }

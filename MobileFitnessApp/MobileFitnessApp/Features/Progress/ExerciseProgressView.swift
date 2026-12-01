@@ -22,8 +22,8 @@ struct ExerciseProgressView: View {
     private var weightUnit: WorkoutWeightUnit = .pounds
     @AppStorage(AppPreferences.themeKey)
     private var theme: BodiesTheme = .light
-
-    @State private var selectedExercise = ""
+    @AppStorage(AppPreferences.progressExerciseKey)
+    private var savedSelectedExercise = ""
 
     private let calculator = ExerciseProgressCalculator()
 
@@ -31,12 +31,25 @@ struct ExerciseProgressView: View {
         calculator.loggedExerciseNames(in: sessions)
     }
 
+    private var selectedExercise: String? {
+        savedSelectedExercise.isEmpty ? nil : savedSelectedExercise
+    }
+
+    private var selectedExerciseBinding: Binding<String?> {
+        Binding(
+            get: { selectedExercise },
+            set: { savedSelectedExercise = $0 ?? "" }
+        )
+    }
+
     private var metric: ProgressMetric {
-        calculator.metric(for: selectedExercise, in: sessions)
+        guard let selectedExercise else { return .weight }
+        return calculator.metric(for: selectedExercise, in: sessions)
     }
 
     private var points: [ExerciseProgressPoint] {
-        calculator.points(for: selectedExercise, in: sessions)
+        guard let selectedExercise else { return [] }
+        return calculator.points(for: selectedExercise, in: sessions)
     }
 
     private var personalRecord: ExerciseProgressPoint? {
@@ -78,50 +91,71 @@ struct ExerciseProgressView: View {
                 Text("Finish a workout to see your progress.")
                     .foregroundStyle(.secondary)
             } else {
-                Picker("Exercise", selection: $selectedExercise) {
+                Picker("Exercise", selection: selectedExerciseBinding) {
+                    Text("Select an exercise").tag(nil as String?)
+
                     ForEach(pickerSections) { section in
                         Section(section.muscleGroup) {
                             ForEach(section.names, id: \.self) { name in
-                                Text(name).tag(name)
+                                Text(name).tag(name as String?)
                             }
                         }
                     }
                 }
                 .pickerStyle(.menu)
 
-                if let personalRecord {
-                    Text(
-                        "PR: \(formatted(personalRecord.value)) \(unitLabel) "
-                            + "on \(personalRecord.date.formatted(.dateTime.month(.abbreviated).day()))"
-                    )
-                        .font(.headline)
-                }
+                if selectedExercise != nil {
+                    if let personalRecord {
+                        Text(
+                            "PR: \(formatted(personalRecord.value)) \(unitLabel) "
+                                + "on \(personalRecord.date.formatted(.dateTime.month(.abbreviated).day()))"
+                        )
+                            .font(.headline)
+                    }
 
-                Chart(points) { point in
-                    LineMark(
-                        x: .value("Date", point.date),
-                        y: .value(unitLabel, displayed(point.value))
-                    )
-                    .foregroundStyle(theme.accent)
-                    PointMark(
-                        x: .value("Date", point.date),
-                        y: .value(unitLabel, displayed(point.value))
-                    )
-                    .foregroundStyle(theme.accent)
+                    Chart(points) { point in
+                        LineMark(
+                            x: .value("Date", point.date),
+                            y: .value(unitLabel, displayed(point.value))
+                        )
+                        .foregroundStyle(theme.accent)
+                        PointMark(
+                            x: .value("Date", point.date),
+                            y: .value(unitLabel, displayed(point.value))
+                        )
+                        .foregroundStyle(theme.accent)
+                    }
+                    .chartYAxisLabel(unitLabel)
+                    .chartPlotStyle { plotArea in
+                        plotArea.background(theme.surface)
+                    }
+                    .frame(height: 220)
+                    .padding(8)
+                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
+                } else {
+                    Text("Choose an exercise to see its progress.")
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 220)
+                        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
                 }
-                .chartYAxisLabel(unitLabel)
-                .chartPlotStyle { plotArea in
-                    plotArea.background(theme.surface)
-                }
-                .frame(height: 220)
-                .padding(8)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
             }
         }
         .padding(.vertical, 8)
-        .onAppear(perform: selectFirstExerciseIfNeeded)
-        .onChange(of: exerciseNames) { _, _ in
-            selectFirstExerciseIfNeeded()
+        .onAppear {
+            validateSavedSelection()
+        }
+        .onChange(of: exerciseNames) { _, newNames in
+            validateSavedSelection(against: newNames)
+        }
+    }
+
+    private func validateSavedSelection(against names: [String]? = nil) {
+        let availableNames = names ?? exerciseNames
+        guard !availableNames.isEmpty else { return }
+
+        if !savedSelectedExercise.isEmpty,
+           !availableNames.contains(savedSelectedExercise) {
+            savedSelectedExercise = ""
         }
     }
 
@@ -133,12 +167,6 @@ struct ExerciseProgressView: View {
         metric == .weight
             ? WorkoutWeightFormatter.string(from: value, unit: weightUnit)
             : Int(value).formatted()
-    }
-
-    private func selectFirstExerciseIfNeeded() {
-        if !exerciseNames.contains(selectedExercise) {
-            selectedExercise = exerciseNames.first ?? ""
-        }
     }
 
     private func muscleGroup(for exerciseName: String) -> String {

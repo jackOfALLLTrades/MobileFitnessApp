@@ -70,6 +70,10 @@ struct MinimizedWorkoutBanner: View {
                 style: .continuous
             )
             .fill(.ultraThinMaterial)
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(theme.background.opacity(0.30))
+            }
         }
         .overlay {
             RoundedRectangle(

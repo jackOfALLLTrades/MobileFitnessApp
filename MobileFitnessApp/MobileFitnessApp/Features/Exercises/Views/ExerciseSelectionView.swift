@@ -174,6 +174,7 @@ struct ExerciseSelectionView: View {
                 } label: {
                     Label("Delete", systemImage: "trash")
                 }
+                .tint(.red)
             }
         }
     }

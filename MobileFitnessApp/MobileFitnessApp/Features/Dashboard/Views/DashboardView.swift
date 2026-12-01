@@ -9,8 +9,14 @@ import SwiftUI
 import SwiftData
 
 struct DashboardView: View {
+    let navigationResetID: UUID
+
     @AppStorage(AppPreferences.userNameKey) private var userName = ""
     @Environment(\.tabBottomScrollMargin) private var tabBottomScrollMargin
+
+    init(navigationResetID: UUID = UUID()) {
+        self.navigationResetID = navigationResetID
+    }
 
     var body: some View {
         NavigationStack {
@@ -21,6 +27,7 @@ struct DashboardView: View {
             .themeBackground()
             .navigationTitle(userName.isEmpty ? "Home" : "Hello, \(userName)")
         }
+        .id(navigationResetID)
     }
 }
 

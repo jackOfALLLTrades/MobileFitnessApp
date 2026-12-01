@@ -11,12 +11,13 @@ struct SplashView: View {
 
     var onFinish: () -> Void
 
+    @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
     @State private var weightsOff = false
     @State private var barUp = false
 
     var body: some View {
         ZStack {
-            Color(.systemBackground)
+            theme.background
                 .opacity(barUp ? 0 : 1)
                 .ignoresSafeArea()
 
@@ -40,7 +41,7 @@ struct SplashView: View {
     private var barbell: some View {
         ZStack {
             Capsule()
-                .fill(Color.secondary)
+                .fill(theme.accent.opacity(0.8))
                 .frame(width: 240, height: 8)
 
             ForEach([-1.0, 1.0], id: \.self) { side in
@@ -57,7 +58,7 @@ struct SplashView: View {
         side: CGFloat
     ) -> some View {
         RoundedRectangle(cornerRadius: 3)
-            .fill(Color.primary)
+            .fill(theme.accent)
             .frame(width: width, height: height)
             .offset(x: side * (x + (weightsOff ? 160 : 0)))
             .opacity(weightsOff ? 0 : 1)

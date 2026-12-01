@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(\.tabBottomScrollMargin) private var tabBottomScrollMargin
+
     @AppStorage(AppPreferences.userNameKey)
     private var userName = ""
 
@@ -91,6 +93,7 @@ struct SettingsView: View {
             DeveloperHistorySection()
 #endif
         }
+        .contentMargins(.bottom, tabBottomScrollMargin, for: .scrollContent)
         .themeBackground()
         .navigationTitle("Settings")
         .themedBackButton()

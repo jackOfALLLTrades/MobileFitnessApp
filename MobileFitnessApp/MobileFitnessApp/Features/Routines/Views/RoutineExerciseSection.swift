@@ -85,6 +85,7 @@ struct RoutineExerciseSection: View {
                                 systemImage: "trash"
                             )
                         }
+                        .tint(.red)
                     }
                 }
             }
