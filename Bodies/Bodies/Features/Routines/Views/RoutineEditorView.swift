@@ -61,8 +61,17 @@ struct RoutineEditorView: View {
                     activeSheet = .selectExercises
                 } label: {
                     Label("Select Exercises", systemImage: "plus")
-                        .foregroundStyle(theme.accent)
+                        .frame(maxWidth: .infinity)
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.vertical, 11)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(.quaternary.opacity(0.5))
+                )
+                .listRowSeparator(.hidden)
                 .themeListRow()
             }
 
@@ -95,6 +104,7 @@ struct RoutineEditorView: View {
                 }
             }
         }
+        .background(WorkoutKeyboardDismissal())
         .themeBackground()
         .sheet(item: $activeSheet) { sheet in
             NavigationStack {

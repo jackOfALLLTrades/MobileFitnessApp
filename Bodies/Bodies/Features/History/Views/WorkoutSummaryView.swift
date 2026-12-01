@@ -39,6 +39,11 @@ private struct WorkoutSummaryMetrics {
     let personalRecords: [PersonalRecordAchievement]
 }
 
+private struct WorkoutShareItem: Identifiable {
+    let id = UUID()
+    let image: UIImage
+}
+
 struct WorkoutSummaryView: View {
     @Environment(\.tabBottomScrollMargin) private var tabBottomScrollMargin
     @AppStorage(AppPreferences.themeKey) private var theme: BodiesTheme = .light
@@ -52,8 +57,7 @@ struct WorkoutSummaryView: View {
     )
     private var completedSessions: [WorkoutSession]
 
-    @State private var sharedImage: UIImage?
-    @State private var isShowingShareSheet = false
+    @State private var shareItem: WorkoutShareItem?
 
     let session: WorkoutSession
     var onDone: (() -> Void)? = nil
@@ -150,10 +154,8 @@ struct WorkoutSummaryView: View {
                 }
             }
         }
-        .sheet(isPresented: $isShowingShareSheet, onDismiss: { sharedImage = nil }) {
-            if let sharedImage {
-                WorkoutShareSheet(image: sharedImage)
-            }
+        .sheet(item: $shareItem) { item in
+            WorkoutShareSheet(image: item.image)
         }
     }
 
@@ -165,13 +167,16 @@ struct WorkoutSummaryView: View {
             theme: theme
         )
         .frame(width: 360)
+        .environment(\.colorScheme, theme.colorScheme)
+        .background(theme.background)
 
         let renderer = ImageRenderer(content: card)
+        renderer.proposedSize = ProposedViewSize(width: 360, height: nil)
         renderer.scale = 3
+        renderer.isOpaque = true
 
         guard let image = renderer.uiImage else { return }
-        sharedImage = image
-        isShowingShareSheet = true
+        shareItem = WorkoutShareItem(image: image)
     }
 }
 
