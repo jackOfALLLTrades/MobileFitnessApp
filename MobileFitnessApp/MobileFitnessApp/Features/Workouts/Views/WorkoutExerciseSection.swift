@@ -21,6 +21,7 @@ struct WorkoutExerciseSection: View {
     @State private var noteSelection: TextSelection?
     @State private var promotedPreviousNoteID: UUID?
     @GestureState private var quickReorderGestureActive = false
+    @State private var showingInfo = false
 
     let previousPerformance: (Int) -> String
 
@@ -76,6 +77,15 @@ struct WorkoutExerciseSection: View {
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Add exercise note")
 
+                Button {
+                    showingInfo = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .frame(width: 32, height: 32)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Exercise info")
+
                 Menu {
                     Button(action: onReorderExercises) {
                         Label(
@@ -109,6 +119,9 @@ struct WorkoutExerciseSection: View {
                         .frame(width: 32, height: 32)
                         .contentShape(Rectangle())
                 }
+            }
+            .sheet(isPresented: $showingInfo) {
+                ExerciseInfoView(exerciseName: exercise.exerciseName)
             }
             .listRowSeparator(.hidden)
             .themeListRow()

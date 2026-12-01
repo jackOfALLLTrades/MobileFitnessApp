@@ -237,6 +237,7 @@ final class ActiveWorkoutViewModel {
                 } else if let value = Double(normalizedValue) {
                     workoutSet.weight = unit.storedPounds(from: value)
                 }
+                self.uncheckIfEmptied(workoutSet)
                 self.saveChanges()
             }
         )
@@ -256,6 +257,7 @@ final class ActiveWorkoutViewModel {
             set: { newValue in
                 self.repsDrafts[id] = newValue
                 workoutSet.reps = Int(newValue)
+                self.uncheckIfEmptied(workoutSet)
                 self.saveChanges()
             }
         )
@@ -272,6 +274,17 @@ final class ActiveWorkoutViewModel {
     ) -> [Exercise] {
         let existingNames = Set(session.exercises.map { $0.exerciseName.lowercased() })
         return availableExercises.filter { existingNames.contains($0.name.lowercased()) }
+    }
+
+    private func uncheckIfEmptied(_ workoutSet: WorkoutSet) {
+        let hasCount = (workoutSet.reps ?? 0) > 0
+        let needsWeight = workoutSet.workoutExercise?.loggingMode.showsWeight ?? true
+        let hasWeight = workoutSet.weight != nil
+        let isFilled = hasCount && (!needsWeight || hasWeight)
+
+        if workoutSet.isCompleted && !isFilled {
+            workoutSet.isCompleted = false
+        }
     }
     
 }

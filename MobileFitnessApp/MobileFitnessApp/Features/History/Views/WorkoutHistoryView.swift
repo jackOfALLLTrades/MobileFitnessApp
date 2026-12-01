@@ -17,17 +17,7 @@ struct WorkoutHistoryView: View {
 
     var body: some View {
         List {
-            Section("Progress") {
-                ExerciseProgressView()
-                    .themeListRow()
-            }
-
-            Section("Previous Workouts") {
-                WorkoutHistoryRows(
-                    sessions: sessions,
-                    onDelete: history.requestDeletion
-                )
-            }
+            WorkoutHistoryRows(sessions: sessions, onDelete: history.requestDeletion)
         }
         .themeBackground()
         .navigationTitle("History")

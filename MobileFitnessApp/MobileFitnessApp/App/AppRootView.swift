@@ -39,6 +39,12 @@ struct AppRootView: View {
                 }
                 .tag(1)
 
+            withWorkoutBanner(ProgressTabView())
+                .tabItem {
+                    Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
+                }
+                .tag(3)
+
             withWorkoutBanner(ProfileView())
                 .tabItem {
                     Label("Profile", systemImage: "person")
