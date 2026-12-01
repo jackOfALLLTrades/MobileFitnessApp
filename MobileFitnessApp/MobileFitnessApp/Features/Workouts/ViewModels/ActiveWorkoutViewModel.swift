@@ -287,15 +287,4 @@ final class ActiveWorkoutViewModel {
             workoutSet.isCompleted = false
         }
     }
-    
-    private func uncheckIfEmptied(_ workoutSet: WorkoutSet) {
-        let hasCount = (workoutSet.reps ?? 0) > 0
-        let needsWeight = workoutSet.workoutExercise?.loggingMode.showsWeight ?? true
-        let hasWeight = workoutSet.weight != nil
-        let isFilled = hasCount && (!needsWeight || hasWeight)
-        
-        if workoutSet.isCompleted && !isFilled {
-            workoutSet.isCompleted = false
-        }
-    }
 }
