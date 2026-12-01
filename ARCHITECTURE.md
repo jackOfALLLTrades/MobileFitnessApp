@@ -106,7 +106,7 @@ When finishing a workout:
 
 `BodiesTheme` defines palettes and color schemes. `ThemeModifiers` applies themed backgrounds, rows, and back buttons. These are shared presentation helpers, not workout business logic.
 
-`DeveloperHistorySection` contains debug controls and confirmation UI. `DeveloperWorkoutHistory` contains demo generation, clearing, and persistence. Both are compiled only in DEBUG builds.
+`DeveloperHistorySection` contains debug controls and confirmation UI. `DeveloperWorkoutHistory` contains demo workout history and routine generation, clearing, and persistence. It reuses the built-in exercise records and skips routines whose names already exist. Both are compiled only in DEBUG builds.
 
 ## Workout history backup
 

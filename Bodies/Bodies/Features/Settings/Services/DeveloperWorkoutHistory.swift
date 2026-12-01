@@ -14,11 +14,11 @@ struct DeveloperWorkoutHistory {
     let modelContext: ModelContext
 
     private static let templates: [(name: String, exercises: [(name: String, weight: Double?, reps: Int)])] = [
-        ("Demo · Push Day", [("Bench Press", 135, 8), ("Dumbbell Shoulder Press", 35, 10), ("Push-Up", nil, 12)]),
-        ("Demo · Pull Day", [("Barbell Row", 95, 10), ("Pull-Up", nil, 6), ("Cable Face Pull", 30, 12)]),
-        ("Demo · Leg Day", [("Squat", 155, 8), ("Romanian Deadlift", 115, 10), ("Plank", nil, 30)]),
-        ("Demo · Upper Day", [("Incline Dumbbell Bench Press", 45, 10), ("Seated Cable Row", 85, 12), ("Lateral Raise", 15, 15)]),
-        ("Demo · Lower Day", [("Leg Press", 180, 10), ("Leg Curl", 65, 12), ("Hanging Leg Raise", nil, 10)])
+        ("Push Day", [("Bench Press", 135, 8), ("Dumbbell Shoulder Press", 35, 10), ("Push-Up", nil, 12)]),
+        ("Pull Day", [("Barbell Row", 95, 10), ("Pull-Up", nil, 6), ("Cable Face Pull", 30, 12)]),
+        ("Leg Day", [("Squat", 155, 8), ("Romanian Deadlift", 115, 10), ("Plank", nil, 30)]),
+        ("Upper Day", [("Incline Dumbbell Bench Press", 45, 10), ("Seated Cable Row", 85, 12), ("Lateral Raise", 15, 15)]),
+        ("Lower Day", [("Leg Press", 180, 10), ("Leg Curl", 65, 12), ("Hanging Leg Raise", nil, 10)])
     ]
 
     func populate(calendar preferredCalendar: Calendar, now: Date = .now) throws -> Int {
@@ -35,9 +35,12 @@ struct DeveloperWorkoutHistory {
             return 0
         }
 
-        // Match the original and current demo templates so real workouts remain in history.
-        let previousDemos = try completedWorkouts().filter { session in
-            guard let template = Self.templates.first(where: { $0.name == session.name }) else {
+        // Only the old prefix safely identifies generated sessions for deletion.
+        let existingWorkouts = try completedWorkouts()
+        let previousDemos = existingWorkouts.filter { session in
+            guard session.name.hasPrefix("Demo · ") else { return false }
+            let sessionName = String(session.name.dropFirst("Demo · ".count))
+            guard let template = Self.templates.first(where: { $0.name == sessionName }) else {
                 return false
             }
             return session.exercises.sorted { $0.order < $1.order }.map(\.exerciseName)
@@ -45,6 +48,9 @@ struct DeveloperWorkoutHistory {
         }
         for session in previousDemos {
             modelContext.delete(session)
+        }
+        let existingCurrentWorkouts = existingWorkouts.filter {
+            !$0.name.hasPrefix("Demo · ")
         }
 
         var added = 0
@@ -58,6 +64,14 @@ struct DeveloperWorkoutHistory {
                 guard end <= now else { continue }
 
                 let template = Self.templates[index]
+                let alreadyPopulated = existingCurrentWorkouts.contains { session in
+                    session.name == template.name
+                        && session.startDate == start
+                        && session.exercises.sorted { $0.order < $1.order }.map(\.exerciseName)
+                            == template.exercises.map { $0.name }
+                }
+                guard !alreadyPopulated else { continue }
+
                 let session = WorkoutSession(name: template.name, startDate: start)
                 session.endDate = end
                 session.isCompleted = true
@@ -91,6 +105,40 @@ struct DeveloperWorkoutHistory {
         return added
     }
 
+    func populateRoutines() throws -> Int {
+        let routines = try modelContext.fetch(FetchDescriptor<Routine>())
+        let existingNames = Set(routines.map { normalizedName($0.name) })
+        let exercises = try modelContext.fetch(FetchDescriptor<Exercise>())
+        let exercisesByName = Dictionary(grouping: exercises, by: { normalizedName($0.name) })
+
+        let missingExercises = Self.templates
+            .flatMap { $0.exercises.map(\.name) }
+            .filter { exercisesByName[normalizedName($0)] == nil }
+        guard missingExercises.isEmpty else {
+            throw DeveloperWorkoutHistoryError.missingExercises(missingExercises)
+        }
+
+        var nextSortOrder = (routines.map(\.sortOrder).max() ?? -1) + 1
+        var added = 0
+
+        for template in Self.templates where !existingNames.contains(normalizedName(template.name)) {
+            let routine = Routine(name: template.name, sortOrder: nextSortOrder)
+            nextSortOrder += 1
+            modelContext.insert(routine)
+
+            for (index, entry) in template.exercises.enumerated() {
+                guard let exercise = exercisesByName[normalizedName(entry.name)]?.first else { continue }
+                let link = RoutineExercise(exercise: exercise, order: index, plannedSets: 3)
+                link.routine = routine
+                modelContext.insert(link)
+            }
+            added += 1
+        }
+
+        if added > 0 { try save() }
+        return added
+    }
+
     private func trainingDays(in week: Int) -> [Int?] {
         switch week % 7 {
         case 2: [0, 1, 3, 4, 6]
@@ -121,6 +169,21 @@ struct DeveloperWorkoutHistory {
         } catch {
             modelContext.rollback()
             throw error
+        }
+    }
+
+    private func normalizedName(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+}
+
+private enum DeveloperWorkoutHistoryError: LocalizedError {
+    case missingExercises([String])
+
+    var errorDescription: String? {
+        switch self {
+        case .missingExercises(let names):
+            "Couldn’t create demo routines because these exercises are missing: \(names.joined(separator: ", "))."
         }
     }
 }

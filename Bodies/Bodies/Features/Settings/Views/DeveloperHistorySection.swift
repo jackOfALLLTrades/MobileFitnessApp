@@ -28,8 +28,18 @@ struct DeveloperHistorySection: View {
                 run {
                     let count = try history.populate(calendar: calendar)
                     return count == 0
-                        ? "No demo workouts were available for this date range."
+                        ? "No new demo workouts were added for this date range."
                         : "Populated \(count) completed demo workouts."
+                }
+            }
+            .themeListRow()
+
+            Button("Add Demo Routines") {
+                run {
+                    let count = try history.populateRoutines()
+                    return count == 0
+                        ? "All demo routines are already in your routine list."
+                        : "Added \(count) demo routines."
                 }
             }
             .themeListRow()
